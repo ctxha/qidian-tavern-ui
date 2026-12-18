@@ -1896,10 +1896,10 @@ html.qidian-ui-active .menu_button.menu_button_default {
 }
 
 html.qidian-ui-active .text_pole,
-html.qidian-ui-active textarea:not(#send_textarea),
+html.qidian-ui-active textarea:not(#send_textarea):not(.select2-search__field),
 html.qidian-ui-active select,
-html.qidian-ui-active input[type="text"],
-html.qidian-ui-active input[type="search"],
+html.qidian-ui-active input[type="text"]:not(.select2-search__field),
+html.qidian-ui-active input[type="search"]:not(.select2-search__field),
 html.qidian-ui-active input[type="number"],
 html.qidian-ui-active input[type="password"] {
     background-color: var(--qd-input-bg) !important;
@@ -1907,6 +1907,825 @@ html.qidian-ui-active input[type="password"] {
     border: 1px solid var(--qd-border-strong) !important;
     border-radius: 4px !important;
     padding: 6px 10px;
+}
+
+/* Single crisp offline SVG chevron on all <select> (kills Chromium + ST double-triangle) */
+html.qidian-ui-active select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%238c8478' d='M1.4 1.2 6 5.8l4.6-4.6 1 1L6 7.8.4 2.2z'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 9px center !important;
+    background-size: 10px 7px !important;
+    padding-right: 26px !important;
+    line-height: normal !important;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='%239b978f' d='M1.4 1.2 6 5.8l4.6-4.6 1 1L6 7.8.4 2.2z'/%3E%3C/svg%3E") !important;
+}
+
+html.qidian-ui-active select::picker-icon {
+    display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   9C. GLOBAL SELECT2 & WORLD INFO (#WorldInfo) — QIDIAN EDITORIAL POLISH
+   Fixes double-bordered Select2 search fields, unifies control heights,
+   and adapts cleanly across Parchment / Eye-Care Green / White / OLED Night.
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active .select2-container {
+    font-family: var(--qd-font-sans) !important;
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--multiple,
+html.qidian-ui-active .select2-container .select2-selection--single {
+    background: var(--qd-input-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 7px !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+    box-shadow: none !important;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+html.qidian-ui-active .select2-container.select2-container--focus .select2-selection--multiple,
+html.qidian-ui-active .select2-container.select2-container--open .select2-selection--multiple,
+html.qidian-ui-active .select2-container.select2-container--focus .select2-selection--single,
+html.qidian-ui-active .select2-container.select2-container--open .select2-selection--single {
+    border-color: var(--qd-red) !important;
+    box-shadow: 0 0 0 2px var(--qd-red-soft) !important;
+}
+
+/* Single Select2 (e.g. --- 选择以编辑 ---) */
+html.qidian-ui-active .select2-container .select2-selection--single {
+    height: 36px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 28px 0 10px !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--single .select2-selection__rendered {
+    color: var(--qd-ink) !important;
+    font-size: 13.5px !important;
+    line-height: 34px !important;
+    padding: 0 !important;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--single .select2-selection__placeholder {
+    color: var(--qd-ink-muted) !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 34px !important;
+    top: 0 !important;
+    right: 6px !important;
+    width: 20px !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--single .select2-selection__arrow b {
+    border-color: var(--qd-ink-muted) transparent transparent transparent !important;
+}
+
+html.qidian-ui-active .select2-container.select2-container--open .select2-selection--single .select2-selection__arrow b {
+    border-color: transparent transparent var(--qd-red) transparent !important;
+}
+
+/* Multi-select Select2 (e.g. 已启用的世界书 & 关键词标签) */
+html.qidian-ui-active .select2-container .select2-selection--multiple {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 5px 6px !important;
+    padding: 5px 26px 5px 10px !important;
+    cursor: text;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--multiple .select2-selection__rendered {
+    display: contents !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.qidian-ui-active .select2-container .select2-search--inline {
+    flex: 1 1 100px !important;
+    min-width: 60px !important;
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+html.qidian-ui-active .select2-container .select2-search--inline .select2-search__field,
+html.qidian-ui-active .select2-container .select2-search--inline textarea.select2-search__field {
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    min-height: 24px !important;
+    height: 24px !important;
+    line-height: 24px !important;
+    font-size: 13px !important;
+    font-family: var(--qd-font-sans) !important;
+    color: var(--qd-ink) !important;
+    opacity: 1 !important;
+    resize: none !important;
+    vertical-align: middle !important;
+}
+
+html.qidian-ui-active .select2-container .select2-search--inline .select2-search__field::placeholder {
+    color: var(--qd-ink-muted) !important;
+    opacity: 0.9 !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection .select2-selection__clear {
+    color: var(--qd-ink-muted) !important;
+    font-size: 16px !important;
+    line-height: 1 !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    right: 8px !important;
+    margin: 0 !important;
+    padding: 2px 4px !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection.select2-selection--single.select2-selection--clearable .select2-selection__clear {
+    right: 26px !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection .select2-selection__clear:hover {
+    color: var(--qd-red) !important;
+}
+
+/* Selected Choice Pills */
+html.qidian-ui-active .select2-container .select2-selection--multiple .select2-selection__choice {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
+    margin: 0 !important;
+    padding: 2px 8px 2px 5px !important;
+    border-radius: 999px !important;
+    background: var(--qd-red-soft) !important;
+    border: 1px solid var(--qd-red-border) !important;
+    color: var(--qd-red) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1.45 !important;
+    max-width: 100% !important;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] .select2-container .select2-selection--multiple .select2-selection__choice {
+    background: rgba(237, 66, 89, 0.14) !important;
+    border-color: rgba(237, 66, 89, 0.36) !important;
+    color: #f0888c !important;
+}
+
+html.qidian-ui-active .select2-container .select2-selection--multiple .select2-selection__choice__display {
+    padding: 0 2px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    color: inherit !important;
+}
+
+html.qidian-ui-active span.select2.select2-container .select2-selection__choice__remove {
+    position: static !important;
+    border: none !important;
+    background: transparent !important;
+    color: inherit !important;
+    opacity: 0.72 !important;
+    padding: 0 3px !important;
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1 !important;
+    border-radius: 50% !important;
+}
+
+html.qidian-ui-active span.select2.select2-container .select2-selection__choice__remove:hover {
+    opacity: 1 !important;
+    background: rgba(191, 44, 36, 0.16) !important;
+    color: inherit !important;
+}
+
+/* Select2 Dropdown Popup (Zero blur, crisp paper surface) */
+html.qidian-ui-active .select2-dropdown {
+    background: var(--qd-popover-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: hidden !important;
+    z-index: 40000 !important;
+}
+
+html.qidian-ui-active .select2-search--dropdown {
+    padding: 8px !important;
+    background: var(--qd-sheet-bg) !important;
+    border-bottom: 1px solid var(--qd-border) !important;
+}
+
+html.qidian-ui-active .select2-search--dropdown .select2-search__field {
+    background: var(--qd-input-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 6px !important;
+    padding: 6px 10px !important;
+    font-size: 13px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+html.qidian-ui-active .select2-results__option {
+    background: transparent !important;
+    color: var(--qd-ink) !important;
+    opacity: 1 !important;
+    font-size: 13.5px !important;
+    padding: 8px 12px 8px 32px !important;
+    transition: background-color 0.1s ease, color 0.1s ease;
+}
+
+html.qidian-ui-active .select2-results .select2-results__option--selectable {
+    opacity: 1 !important;
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active .select2-results .select2-results__option--highlighted.select2-results__option--selectable {
+    background: var(--qd-red-soft) !important;
+    color: var(--qd-red) !important;
+    opacity: 1 !important;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] .select2-results .select2-results__option--highlighted.select2-results__option--selectable {
+    background: rgba(237, 66, 89, 0.16) !important;
+    color: #f39598 !important;
+}
+
+html.qidian-ui-active .select2-results__option--selected {
+    background: rgba(191, 44, 36, 0.05) !important;
+    font-weight: 600 !important;
+}
+
+html.qidian-ui-active .select2-results__option::before {
+    left: 10px !important;
+    width: 15px !important;
+    height: 15px !important;
+    margin-top: -7.5px !important;
+    border-radius: 4px !important;
+    border: 1.5px solid var(--qd-border-strong) !important;
+    background: var(--qd-input-bg) !important;
+    box-sizing: border-box !important;
+}
+
+html.qidian-ui-active .select2-results__option--selected.select2-results__option::before {
+    background: var(--qd-red) !important;
+    border-color: var(--qd-red) !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    line-height: 12px !important;
+}
+
+html.qidian-ui-active .select2-results .select2-results__option--group {
+    background: var(--qd-sheet-bg) !important;
+    color: var(--qd-ink-muted) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    padding: 6px 10px !important;
+}
+
+/* ---- WORLD INFO DRAWER (#WorldInfo) ---- */
+html.qidian-ui-active #WorldInfo {
+    padding: 14px 18px 16px !important;
+    border-radius: 12px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    max-height: calc(100dvh - var(--qd-header-h) - var(--qd-nav-h) - 52px) !important;
+}
+
+html.qidian-ui-active #WorldInfo #WorldInfoheader {
+    display: none !important;
+}
+
+html.qidian-ui-active #WorldInfo > .flex-container:first-of-type {
+    padding-bottom: 10px !important;
+    margin-bottom: 12px !important;
+    border-bottom: 1px solid var(--qd-border) !important;
+    gap: 8px !important;
+}
+
+html.qidian-ui-active #WI_panel_pin_div {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+html.qidian-ui-active #WI_panel_pin_div label {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 7px !important;
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    color: var(--qd-ink-2) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 13px !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+html.qidian-ui-active #WI_panel_pin_div label:hover,
+html.qidian-ui-active #WI_panel_pin:checked + label {
+    background: var(--qd-red-soft) !important;
+    border-color: var(--qd-red-border) !important;
+    color: var(--qd-red) !important;
+}
+
+html.qidian-ui-active #WorldInfo > .flex-container:first-of-type h3 {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--qd-ink) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    letter-spacing: 0.02em;
+}
+
+html.qidian-ui-active #WorldInfo > .flex-container:first-of-type .note-link-span {
+    color: var(--qd-ink-muted) !important;
+    font-size: 14px !important;
+    opacity: 0.78 !important;
+    transition: color 0.14s ease, opacity 0.14s ease;
+}
+
+html.qidian-ui-active #WorldInfo > .flex-container:first-of-type .notes-link:hover .note-link-span {
+    color: var(--qd-red) !important;
+    opacity: 1 !important;
+}
+
+html.qidian-ui-active #wi-holder {
+    margin: 0 !important;
+}
+
+/* Top 2-column grid: Global active worlds + Global activation settings */
+html.qidian-ui-active #wiTopBlock {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) !important;
+    gap: 12px !important;
+    align-items: start !important;
+    margin: 0 0 12px 0 !important;
+}
+
+html.qidian-ui-active #wiTopBlock > .range-block {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+html.qidian-ui-active #wiTopBlock .range-block-title {
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: var(--qd-ink-2) !important;
+    line-height: 1.3 !important;
+}
+
+html.qidian-ui-active #wiTopBlock .range-block-title small {
+    font-size: 12px !important;
+    color: var(--qd-ink-2) !important;
+    font-weight: 600 !important;
+}
+
+html.qidian-ui-active #wiTopBlock .range-block-range {
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+html.qidian-ui-active #WIMultiSelector .select2-container {
+    width: 100% !important;
+}
+
+/* Right accordion toggle ("单击展开") matched cleanly to 36px left Select2 box */
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle {
+    height: 36px !important;
+    min-height: 36px !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
+    margin: 0 !important;
+    background: var(--qd-input-bg) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 7px !important;
+    color: var(--qd-ink) !important;
+    cursor: pointer !important;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle b,
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle span {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle .inline-drawer-icon {
+    font-size: 15px !important;
+    color: var(--qd-ink-muted) !important;
+    opacity: 0.85 !important;
+    transition: color 0.14s ease, transform 0.16s ease;
+}
+
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle:hover {
+    border-color: var(--qd-red) !important;
+    background: var(--qd-red-soft) !important;
+}
+
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle:hover .inline-drawer-icon,
+html.qidian-ui-active #wiTopBlock .standoutHeader.inline-drawer-toggle:hover span {
+    color: var(--qd-red) !important;
+}
+
+html.qidian-ui-active #wiActivationSettings {
+    margin-top: 8px !important;
+    padding: 12px !important;
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 8px !important;
+    gap: 12px !important;
+}
+
+html.qidian-ui-active #wiSliders {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px 12px !important;
+}
+
+html.qidian-ui-active #wiSliders > div {
+    flex-basis: auto !important;
+    width: 100% !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+}
+
+html.qidian-ui-active #wiSliders small {
+    font-size: 11.5px !important;
+    color: var(--qd-ink-2) !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+html.qidian-ui-active #wiSliders .neo-range-input {
+    height: 28px !important;
+    padding: 2px 8px !important;
+    font-size: 12.5px !important;
+    border-radius: 6px !important;
+}
+
+html.qidian-ui-active #wiCheckboxes {
+    gap: 6px !important;
+    align-self: stretch !important;
+}
+
+html.qidian-ui-active #wiCheckboxes .checkbox_label {
+    font-size: 12.5px !important;
+    color: var(--qd-ink) !important;
+    gap: 7px !important;
+    align-items: center !important;
+}
+
+/* Divider & World Picker + Entry Toolbar */
+html.qidian-ui-active #world_popup > hr {
+    border: none !important;
+    border-top: 1px solid var(--qd-border) !important;
+    margin: 2px 0 12px !important;
+    opacity: 1 !important;
+}
+
+html.qidian-ui-active #world_popup > .flex-container:nth-of-type(1) {
+    gap: 6px !important;
+    margin-bottom: 8px !important;
+    align-items: center !important;
+}
+
+html.qidian-ui-active #world_create_button {
+    height: 36px !important;
+    padding: 0 13px !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    background: var(--qd-red-soft) !important;
+    border: 1px solid var(--qd-red-border) !important;
+    color: var(--qd-red) !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] #world_create_button {
+    background: rgba(237, 66, 89, 0.14) !important;
+    border-color: rgba(237, 66, 89, 0.36) !important;
+    color: #f0888c !important;
+}
+
+html.qidian-ui-active #world_create_button:hover {
+    background: var(--qd-red-bright) !important;
+    border-color: var(--qd-red-bright) !important;
+    color: #ffffff !important;
+}
+
+html.qidian-ui-active #world_popup > .flex-container:nth-of-type(1) > small {
+    color: var(--qd-ink-muted) !important;
+    font-size: 12px !important;
+    margin: 0 2px !important;
+    flex-shrink: 0 !important;
+}
+
+html.qidian-ui-active #world_import_button,
+html.qidian-ui-active #world_popup_export,
+html.qidian-ui-active #world_popup_name_button,
+html.qidian-ui-active #world_duplicate,
+html.qidian-ui-active #world_popup_delete {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    background: var(--qd-tile-bg) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    color: var(--qd-ink-2) !important;
+    font-size: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+html.qidian-ui-active #world_popup_delete.redWarningBG {
+    background: var(--qd-tile-bg) !important;
+    color: var(--qd-ink-2) !important;
+    border-color: var(--qd-border-strong) !important;
+}
+
+html.qidian-ui-active #world_popup_delete.redWarningBG:hover {
+    background: rgba(237, 66, 89, 0.12) !important;
+    border-color: var(--qd-red-bright) !important;
+    color: var(--qd-red-bright) !important;
+}
+
+/* Entry Toolbar Row (Row 2) */
+html.qidian-ui-active #world_popup > .flex-container:nth-of-type(2) {
+    gap: 6px !important;
+    margin-bottom: 10px !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+}
+
+html.qidian-ui-active #world_popup_new,
+html.qidian-ui-active #OpenAllWIEntries,
+html.qidian-ui-active #CloseAllWIEntries,
+html.qidian-ui-active #world_backfill_memos,
+html.qidian-ui-active #world_apply_current_sorting,
+html.qidian-ui-active #world_refresh {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    background: var(--qd-tile-bg) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    color: var(--qd-ink-2) !important;
+    font-size: 13.5px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+html.qidian-ui-active #world_popup_new {
+    background: var(--qd-red-soft) !important;
+    border-color: var(--qd-red-border) !important;
+    color: var(--qd-red) !important;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] #world_popup_new {
+    background: rgba(237, 66, 89, 0.14) !important;
+    border-color: rgba(237, 66, 89, 0.36) !important;
+    color: #f0888c !important;
+}
+
+html.qidian-ui-active #world_popup_new:hover {
+    background: var(--qd-red-bright) !important;
+    border-color: var(--qd-red-bright) !important;
+    color: #ffffff !important;
+}
+
+html.qidian-ui-active #world_info_search,
+html.qidian-ui-active #world_info_sort_order {
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 10px !important;
+    margin: 0 !important;
+    border-radius: 7px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+}
+
+html.qidian-ui-active #world_info_sort_order {
+    padding: 0 26px 0 10px !important;
+    line-height: 32px !important;
+}
+
+html.qidian-ui-active #world_info_pagination select {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 24px 0 8px !important;
+    line-height: 28px !important;
+    border-radius: 6px !important;
+    font-size: 12.5px !important;
+    margin: 0 !important;
+}
+
+/* Keep Desktop World Info column labels cleanly on a single line */
+html.qidian-ui-active #world_popup .WIEntryHeaderTitle,
+html.qidian-ui-active #world_popup .wi-enter-footer-text small,
+html.qidian-ui-active #world_popup #world_popup_entries_list .world_entry_form_control label {
+    white-space: nowrap !important;
+}
+
+html.qidian-ui-active #world_info_search::placeholder {
+    color: var(--qd-ink-muted) !important;
+}
+
+/* World Info Entries List & Cards */
+html.qidian-ui-active #world_popup_entries_list:empty {
+    min-height: 112px !important;
+    border: 1px dashed var(--qd-border-strong) !important;
+    border-radius: 8px !important;
+    background: var(--qd-sheet-bg) !important;
+    margin-top: 2px !important;
+}
+
+html.qidian-ui-active #world_popup_entries_list:empty::before {
+    color: var(--qd-ink-muted) !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    opacity: 0.9 !important;
+}
+
+html.qidian-ui-active .wi-card-entry {
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 8px !important;
+    padding: 6px 10px !important;
+    margin-bottom: 7px !important;
+    transition: border-color 0.14s ease;
+}
+
+html.qidian-ui-active .wi-card-entry:hover {
+    border-color: var(--qd-border-strong) !important;
+}
+
+html.qidian-ui-active .world_entry .inline-drawer-header {
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active .world_entry .drag-handle {
+    color: var(--qd-ink-muted) !important;
+    opacity: 0.7;
+    cursor: grab;
+}
+
+html.qidian-ui-active .world_entry .inline-drawer-toggle {
+    color: var(--qd-ink-muted) !important;
+}
+
+html.qidian-ui-active .world_entry .killSwitch.fa-toggle-on {
+    color: #2f8f5b !important;
+}
+
+html.qidian-ui-active .world_entry .killSwitch.fa-toggle-off {
+    color: var(--qd-ink-muted) !important;
+}
+
+html.qidian-ui-active .world_entry textarea[name="comment"],
+html.qidian-ui-active .world_entry select[name="entryStateSelector"],
+html.qidian-ui-active .world_entry select[name="position"],
+html.qidian-ui-active .world_entry input[name="depth"],
+html.qidian-ui-active .world_entry input[name="order"],
+html.qidian-ui-active .world_entry input[name="probability"] {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 3px 8px !important;
+    border-radius: 6px !important;
+    font-size: 12.5px !important;
+    box-sizing: border-box !important;
+}
+
+html.qidian-ui-active .world_entry select[name="entryStateSelector"] {
+    width: 52px !important;
+    min-width: 52px !important;
+    padding: 0 20px 0 8px !important;
+    background-position: right 6px center !important;
+}
+
+html.qidian-ui-active .world_entry select[name="position"] {
+    padding: 0 24px 0 8px !important;
+}
+
+html.qidian-ui-active .world_entry input[name="depth"],
+html.qidian-ui-active .world_entry input[name="order"],
+html.qidian-ui-active .world_entry input[name="probability"] {
+    width: 54px !important;
+    min-width: 48px !important;
+    padding: 2px 4px !important;
+    text-align: center !important;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield !important;
+}
+
+html.qidian-ui-active .world_entry input[name="depth"]::-webkit-inner-spin-button,
+html.qidian-ui-active .world_entry input[name="depth"]::-webkit-outer-spin-button,
+html.qidian-ui-active .world_entry input[name="order"]::-webkit-inner-spin-button,
+html.qidian-ui-active .world_entry input[name="order"]::-webkit-outer-spin-button,
+html.qidian-ui-active .world_entry input[name="probability"]::-webkit-inner-spin-button,
+html.qidian-ui-active .world_entry input[name="probability"]::-webkit-outer-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+}
+
+html.qidian-ui-active .world_entry .move_entry_button,
+html.qidian-ui-active .world_entry .duplicate_entry_button,
+html.qidian-ui-active .world_entry .delete_entry_button {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12.5px !important;
+    color: var(--qd-ink-2) !important;
+}
+
+html.qidian-ui-active .world_entry .delete_entry_button:hover {
+    background: rgba(237, 66, 89, 0.12) !important;
+    border-color: var(--qd-red-bright) !important;
+    color: var(--qd-red-bright) !important;
+}
+
+html.qidian-ui-active .world_entry_edit textarea[name="content"] {
+    font-size: 13.5px !important;
+    line-height: 1.68 !important;
+    padding: 8px 10px !important;
+    border-radius: 7px !important;
+}
+
+html.qidian-ui-active #world_popup h5,
+html.qidian-ui-active .wi-enter-footer-text {
+    color: var(--qd-ink-2) !important;
+}
+
+html.qidian-ui-active #world_info_pagination .paginationjs-pages li > a {
+    background: var(--qd-tile-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 6px !important;
+}
+
+html.qidian-ui-active #world_info_pagination .paginationjs-pages li.active > a {
+    background: var(--qd-red) !important;
+    border-color: var(--qd-red) !important;
+    color: #ffffff !important;
 }
 
 html.qidian-ui-active select option {
@@ -3949,4 +4768,227 @@ html.qidian-ui-active.qd-mobile-layout #Backgrounds .bg_example .mobile-only-men
         border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0 !important;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14) !important;
     }
+}
+
+/* --- E. MOBILE WORLD INFO (#WorldInfo) TOUCH-OPTIMIZED LAYOUT --- */
+html.qidian-ui-active.qd-mobile-layout #WorldInfo.drawer-content.openDrawer {
+    display: flex !important;
+    flex-direction: column !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 12px 18px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #WorldInfo > .flex-container:first-of-type {
+    padding-bottom: 8px !important;
+    margin-bottom: 10px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #wi-holder {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 0 auto !important;
+    min-width: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #wiTopBlock {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    margin-bottom: 10px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #wiActivationSettings {
+    flex-direction: column !important;
+    padding: 10px !important;
+    gap: 10px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #wiSliders {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #wiCheckboxes {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 8px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_popup {
+    overflow: visible !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_popup > hr {
+    margin: 2px 0 10px !important;
+}
+
+/* Row 1 on mobile: Create + Select2 World Picker on line 1; 5 equal icon buttons neatly below */
+html.qidian-ui-active.qd-mobile-layout #world_popup > .flex-container:nth-of-type(1) {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_create_button {
+    flex: 0 0 auto !important;
+    height: 36px !important;
+    padding: 0 11px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_editor_select ~ .select2-container {
+    flex: 1 1 calc(100% - 104px) !important;
+    min-width: 170px !important;
+    max-width: 100% !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_import_button,
+html.qidian-ui-active.qd-mobile-layout #world_popup_export,
+html.qidian-ui-active.qd-mobile-layout #world_popup_name_button,
+html.qidian-ui-active.qd-mobile-layout #world_duplicate,
+html.qidian-ui-active.qd-mobile-layout #world_popup_delete {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 40px !important;
+    height: 34px !important;
+}
+
+/* Row 2 on mobile: 6 action icons on line 1; Search + Sort cleanly split on line 2 */
+html.qidian-ui-active.qd-mobile-layout #world_popup > .flex-container:nth-of-type(2) {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_popup_new,
+html.qidian-ui-active.qd-mobile-layout #OpenAllWIEntries,
+html.qidian-ui-active.qd-mobile-layout #CloseAllWIEntries,
+html.qidian-ui-active.qd-mobile-layout #world_backfill_memos,
+html.qidian-ui-active.qd-mobile-layout #world_apply_current_sorting,
+html.qidian-ui-active.qd-mobile-layout #world_refresh {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 36px !important;
+    height: 34px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_info_search {
+    order: 10 !important;
+    flex: 1 1 54% !important;
+    min-width: 120px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_info_sort_order {
+    order: 11 !important;
+    flex: 1 1 38% !important;
+    min-width: 96px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_info_pagination {
+    order: 12 !important;
+    width: 100% !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #world_popup_entries_list {
+    overflow-y: visible !important;
+    flex: none !important;
+}
+
+/* Mobile World Info Entry Cards: compact 3-row card header + zero horizontal crush */
+html.qidian-ui-active.qd-mobile-layout .wi-card-entry {
+    padding: 8px 9px !important;
+    margin-bottom: 8px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .drag-handle {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .inline-drawer-header {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .world_entry_thin_controls {
+    flex: 1 1 100% !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .world_entry_thin_controls > .flex-container {
+    display: contents !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .inline-drawer-toggle {
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .killSwitch {
+    flex-shrink: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEntryTitleAndStatus {
+    flex: 1 1 180px !important;
+    min-width: 0 !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEnteryHeaderControls {
+    flex: 1 1 100% !important;
+    flex-wrap: wrap !important;
+    gap: 6px 8px !important;
+    padding-top: 6px !important;
+    border-top: 1px dashed var(--qd-border) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEnteryHeaderControls > [name="PositionBlock"] {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEnteryHeaderControls > [name="PositionBlock"] select {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEnteryHeaderControls > .world_entry_form_control:not([name="PositionBlock"]) {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEnteryHeaderControls > .world_entry_form_control:not([name="PositionBlock"]) input {
+    width: 100% !important;
+    min-width: 42px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEntryHeaderTitleMobile {
+    display: inline-block !important;
+    font-size: 11px !important;
+    color: var(--qd-ink-muted) !important;
+    margin-right: 4px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .WIEntryContentAndMemo {
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .world_entry .move_entry_button,
+html.qidian-ui-active.qd-mobile-layout .world_entry .duplicate_entry_button,
+html.qidian-ui-active.qd-mobile-layout .world_entry .delete_entry_button {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    height: 28px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .select2-dropdown {
+    max-width: calc(100dvw - 24px) !important;
 }
