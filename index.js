@@ -21,6 +21,7 @@ const DEFAULTS = {
     stealth: false,           // hide avatars for 100% pure Qidian novel look
     quoteColor: false,        // subtle crimson dialogue accent
     showReaderNav: false,     // show dark charcoal nav bar inside chapter reader
+    isolateCustomCss: true,   // pause conflicting ST #custom-style themes while Qidian UI is active
 };
 
 const PAPERS = {
@@ -157,7 +158,29 @@ function saveSettings(patch = {}) {
     }
 }
 
+function syncCustomStyleIsolation(cfg) {
+    const customStyle = document.getElementById('custom-style');
+    if (!customStyle) return;
+    const shouldPause = !!(cfg.enabled && cfg.isolateCustomCss !== false);
+    if (shouldPause) {
+        if (customStyle.getAttribute('media') !== 'not all') {
+            customStyle.setAttribute('data-qd-orig-media', customStyle.getAttribute('media') || '');
+            customStyle.setAttribute('media', 'not all');
+        }
+        customStyle.disabled = true;
+    } else {
+        if (customStyle.hasAttribute('data-qd-orig-media')) {
+            const orig = customStyle.getAttribute('data-qd-orig-media');
+            if (orig) customStyle.setAttribute('media', orig);
+            else customStyle.removeAttribute('media');
+            customStyle.removeAttribute('data-qd-orig-media');
+        }
+        customStyle.disabled = false;
+    }
+}
+
 function updateSmartThemeBridge(cfg) {
+    syncCustomStyleIsolation(cfg);
     const id = 'qidian-smarttheme-bridge';
     let el = document.getElementById(id);
     if (!cfg.enabled) {
@@ -168,6 +191,9 @@ function updateSmartThemeBridge(cfg) {
     if (!el) {
         el = document.createElement('style');
         el.id = id;
+        document.head.appendChild(el);
+    } else if (el.nextElementSibling) {
+        // Keep bridge at the very end of <head> so Qidian variables always win cleanly
         document.head.appendChild(el);
     }
     el.textContent = `
@@ -548,7 +574,7 @@ function filterBookshelf(query) {
 
 function updateContextState(cfg) {
     const isWelcome = !!document.querySelector('#chat .welcomePanel');
-    const inChat = !isWelcome && !!document.querySelector('#chat .mes:not([type="assistant_message"])');
+    const inChat = !isWelcome && !!document.querySelector('#chat .mes:not([type="assistant_message"]):not([is_system="true"])');
     document.documentElement.classList.toggle('qd-in-chat', cfg.enabled && inChat);
     document.documentElement.classList.toggle('qd-show-nav', cfg.enabled && !!cfg.showReaderNav);
 
@@ -878,6 +904,7 @@ function enhanceQidianDOM(cfg) {
         }
     });
 
+    const isWelcome = !!document.querySelector('#chat .welcomePanel');
     const ctx = getContextSafe();
     const curBookName = (() => {
         const ch = ctx?.characters?.[ctx?.characterId];
@@ -887,65 +914,75 @@ function enhanceQidianDOM(cfg) {
         return n;
     })();
 
+    // Clean any stray chapter markers from Lobby or system messages
+    document.querySelectorAll('#chat .mes').forEach(mes => {
+        const isSys = mes.getAttribute('is_system') === 'true' ||
+            mes.getAttribute('type') === 'assistant_message' ||
+            mes.getAttribute('ch_name') === 'SillyTavern System';
+        if (!cfg.enabled || isWelcome || isSys) {
+            const n = mes.querySelector('.name_text');
+            if (n && n.hasAttribute('data-qd-ch')) n.removeAttribute('data-qd-ch');
+            mes.querySelector('.qd-chapter-meta')?.remove();
+        }
+    });
+
     let chapterIdx = 0;
     let totalWords = 0;
     let firstDateStr = '';
     let firstAvatarSrc = '';
-    document.querySelectorAll('#chat .mes[is_user="false"][mesid]:not([type="assistant_message"])').forEach(mes => {
-        chapterIdx += 1;
-        const nameEl = mes.querySelector('.name_text');
-        const chNameRow = mes.querySelector('.ch_name');
-        if (!nameEl) return;
-        if (!cfg.enabled) {
-            if (nameEl.hasAttribute('data-qd-ch')) nameEl.removeAttribute('data-qd-ch');
-            mes.querySelector('.qd-chapter-meta')?.remove();
-            return;
-        }
-        const ch = String(chapterIdx);
-        if (nameEl.getAttribute('data-qd-ch') !== ch) {
-            nameEl.setAttribute('data-qd-ch', ch);
-        }
+    if (cfg.enabled && !isWelcome) {
+        document.querySelectorAll('#chat .mes[is_user="false"][mesid]:not([type="assistant_message"]):not([is_system="true"])').forEach(mes => {
+            if (mes.getAttribute('ch_name') === 'SillyTavern System') return;
+            chapterIdx += 1;
+            const nameEl = mes.querySelector('.name_text');
+            const chNameRow = mes.querySelector('.ch_name');
+            if (!nameEl) return;
+            const ch = String(chapterIdx);
+            if (nameEl.getAttribute('data-qd-ch') !== ch) {
+                nameEl.setAttribute('data-qd-ch', ch);
+            }
 
-        // Authentic Qidian chapter meta strip right below chapter title (book · word count · timestamp)
-        const textEl = mes.querySelector('.mes_text');
-        const rawText = (textEl?.textContent || '').replace(/\s+/g, '');
-        const wordCount = rawText.length;
-        totalWords += wordCount;
-        const tsText = (mes.querySelector('.timestamp')?.textContent || '').trim();
-        const avatarSrc = mes.querySelector('.avatar img')?.getAttribute('src') || '';
-        if (!firstAvatarSrc && avatarSrc) firstAvatarSrc = avatarSrc;
-        if (!firstDateStr && tsText) {
-            const m = tsText.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
-            firstDateStr = m ? `${m[1]}.${m[2].padStart(2, '0')}.${m[3].padStart(2, '0')}` : tsText.slice(0, 10);
-        }
-        const metaKey = `${curBookName}|${wordCount}|${tsText}|${avatarSrc}`;
+            // Authentic Qidian chapter meta strip right below chapter title (book · word count · timestamp)
+            const textEl = mes.querySelector('.mes_text');
+            const rawText = (textEl?.textContent || '').replace(/\s+/g, '');
+            const wordCount = rawText.length;
+            totalWords += wordCount;
+            const tsText = (mes.querySelector('.timestamp')?.textContent || '').trim();
+            const avatarSrc = mes.querySelector('.avatar img')?.getAttribute('src') || '';
+            if (!firstAvatarSrc && avatarSrc) firstAvatarSrc = avatarSrc;
+            if (!firstDateStr && tsText) {
+                const m = tsText.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+                firstDateStr = m ? `${m[1]}.${m[2].padStart(2, '0')}.${m[3].padStart(2, '0')}` : tsText.slice(0, 10);
+            }
+            const metaKey = `${curBookName}|${wordCount}|${tsText}|${avatarSrc}`;
 
-        let metaEl = mes.querySelector('.qd-chapter-meta');
-        if (!metaEl && chNameRow) {
-            metaEl = document.createElement('div');
-            metaEl.className = 'qd-chapter-meta';
-            chNameRow.insertAdjacentElement('afterend', metaEl);
-        }
-        if (metaEl && metaEl.dataset.qdMetaKey !== metaKey) {
-            metaEl.dataset.qdMetaKey = metaKey;
-            metaEl.innerHTML = `
-                <span class="qd-cm-item">
-                    ${avatarSrc ? '<img class="qd-cm-mini-av" alt="">' : '<i class="fa-regular fa-file-lines"></i>'}
-                    <span class="qd-cm-book"></span>
-                </span>
-                <span class="qd-cm-item"><i class="fa-regular fa-pen-to-square"></i><span>${wordCount}字</span></span>
-                ${tsText ? '<span class="qd-cm-item"><i class="fa-regular fa-clock"></i><span class="qd-cm-ts"></span></span>' : ''}
-            `;
-            const avImg = metaEl.querySelector('.qd-cm-mini-av');
-            if (avImg && avatarSrc) avImg.setAttribute('src', avatarSrc);
-            const bSpan = metaEl.querySelector('.qd-cm-book');
-            if (bSpan) bSpan.textContent = curBookName;
-            const tsSpan = metaEl.querySelector('.qd-cm-ts');
-            if (tsSpan) tsSpan.textContent = tsText;
-        }
-    });
+            let metaEl = mes.querySelector('.qd-chapter-meta');
+            if (!metaEl && chNameRow) {
+                metaEl = document.createElement('div');
+                metaEl.className = 'qd-chapter-meta';
+                chNameRow.insertAdjacentElement('afterend', metaEl);
+            }
+            if (metaEl && metaEl.dataset.qdMetaKey !== metaKey) {
+                metaEl.dataset.qdMetaKey = metaKey;
+                metaEl.innerHTML = `
+                    <span class="qd-cm-item">
+                        ${avatarSrc ? '<img class="qd-cm-mini-av" alt="">' : '<i class="fa-regular fa-file-lines"></i>'}
+                        <span class="qd-cm-book"></span>
+                    </span>
+                    <span class="qd-cm-item"><i class="fa-regular fa-pen-to-square"></i><span>${wordCount}字</span></span>
+                    ${tsText ? '<span class="qd-cm-item"><i class="fa-regular fa-clock"></i><span class="qd-cm-ts"></span></span>' : ''}
+                `;
+                const avImg = metaEl.querySelector('.qd-cm-mini-av');
+                if (avImg && avatarSrc) avImg.setAttribute('src', avatarSrc);
+                const bSpan = metaEl.querySelector('.qd-cm-book');
+                if (bSpan) bSpan.textContent = curBookName;
+                const tsSpan = metaEl.querySelector('.qd-cm-ts');
+                if (tsSpan) tsSpan.textContent = tsText;
+            }
+        });
+    }
 
-    const totalTurns = document.querySelectorAll('#chat .mes:not([type="assistant_message"])').length;
+    const totalTurns = isWelcome ? 0 : document.querySelectorAll('#chat .mes:not([type="assistant_message"]):not([is_system="true"])').length;
     const hotText = document.getElementById('qd-mob-hot-text');
     if (hotText) hotText.textContent = chapterIdx > 0 ? `目录 ${chapterIdx}章` : '目录';
 
@@ -1297,6 +1334,10 @@ function buildSettingsHTML(cfg) {
                 <span>阅读页常驻顶部深灰导航栏</span>
                 <input type="checkbox" id="qd-chk-nav" ${cfg.showReaderNav ? 'checked' : ''}>
             </label>
+            <label class="qd-check-item">
+                <span>自动暂停酒馆原 Custom CSS（防主题冲突）</span>
+                <input type="checkbox" id="qd-chk-isolate" ${cfg.isolateCustomCss !== false ? 'checked' : ''}>
+            </label>
         </div>
 
         <div class="qd-set-foot">
@@ -1325,6 +1366,7 @@ function syncControlsUI(cfg) {
         setChk('#qd-chk-stealth', cfg.stealth);
         setChk('#qd-chk-quote', cfg.quoteColor);
         setChk('#qd-chk-nav', cfg.showReaderNav);
+        setChk('#qd-chk-isolate', cfg.isolateCustomCss !== false);
     }
 
     const extChk = document.getElementById('qd-ext-enabled-chk');
@@ -1530,6 +1572,7 @@ function mountSettingsUI() {
         panel.querySelector('#qd-chk-stealth')?.addEventListener('change', e => saveSettings({ stealth: !!e.target.checked }));
         panel.querySelector('#qd-chk-quote')?.addEventListener('change', e => saveSettings({ quoteColor: !!e.target.checked }));
         panel.querySelector('#qd-chk-nav')?.addEventListener('change', e => saveSettings({ showReaderNav: !!e.target.checked }));
+        panel.querySelector('#qd-chk-isolate')?.addEventListener('change', e => saveSettings({ isolateCustomCss: !!e.target.checked }));
 
         document.addEventListener('click', e => {
             if (!panel.classList.contains('is-open')) return;
@@ -1616,6 +1659,14 @@ function attachObservers() {
         topHolder.addEventListener('click', () => {
             setTimeout(syncMobileTabState, 70);
         });
+    }
+
+    if (!window.__qdHeadObserved && document.head) {
+        window.__qdHeadObserved = true;
+        new MutationObserver(() => {
+            const cfg = getSettings();
+            if (cfg.enabled) syncCustomStyleIsolation(cfg);
+        }).observe(document.head, { childList: true, subtree: false });
     }
 
     if (!window.__qdViewportWatched) {

@@ -1332,28 +1332,43 @@ html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList 
     grid-column: 1 / -1;
 }
 
-/* Subtle Compact Assistant Notice at Bottom of Bookshelf */
-html.qidian-ui-active #chat .mes[type="assistant_message"] {
+/* Subtle Compact Assistant / System Notices at Bottom of Bookshelf */
+html.qidian-ui-active #chat .mes[type="assistant_message"],
+html.qidian-ui-active:not(.qd-in-chat) #chat .mes[is_system="true"] {
     margin: 6px 22px 0 22px !important;
     padding: 12px 16px !important;
     background: var(--qd-sheet-bg) !important;
     border: 1px solid var(--qd-border) !important;
     border-radius: 10px !important;
     font-size: 13px;
+    box-shadow: none !important;
 }
 
-html.qidian-ui-active #chat .mes[type="assistant_message"] .avatar {
+html.qidian-ui-active #chat .mes[type="assistant_message"] .avatar,
+html.qidian-ui-active:not(.qd-in-chat) #chat .mes[is_system="true"] .avatar {
     width: 38px !important;
     height: 38px !important;
     border-radius: 8px !important;
+}
+
+html.qidian-ui-active:not(.qd-in-chat) #chat .mes[is_system="true"] .ch_name {
+    margin-bottom: 6px;
+}
+
+html.qidian-ui-active:not(.qd-in-chat) #chat .mes[is_system="true"] .name_text {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: var(--qd-ink-2) !important;
 }
 
 /* --------------------------------------------------------------------------
    8. CHAPTER READER VIEW — 起点中文网正文阅读排版 (#chat .mes)
    Faithfully modeled after Qidian's airy editorial chapter page + 作家说 inset
    -------------------------------------------------------------------------- */
-html.qidian-ui-active #chat .mes:not([type="assistant_message"]) {
+html.qidian-ui-active.qd-in-chat #chat .mes:not([type="assistant_message"]):not([is_system="true"]) {
     position: relative;
+    width: 100% !important;
+    max-width: 100% !important;
     margin: 0 0 10px 0 !important;
     padding: 26px 0 30px 0 !important;
     background: transparent !important;
@@ -1365,12 +1380,12 @@ html.qidian-ui-active #chat .mes:not([type="assistant_message"]) {
     contain: layout style;
 }
 
-html.qidian-ui-active #chat .mes:not([type="assistant_message"]):first-of-type {
+html.qidian-ui-active.qd-in-chat #chat .mes:not([type="assistant_message"]):not([is_system="true"]):first-of-type {
     padding-top: 8px !important;
 }
 
 /* Signature Qidian Top-Right Notched Bookmark Ribbon on Chapters */
-html.qidian-ui-active #chat .mes[is_user="false"][mesid]:not([type="assistant_message"])::after {
+html.qidian-ui-active.qd-in-chat #chat .mes[is_user="false"][mesid]:not([type="assistant_message"]):not([is_system="true"])::after {
     content: "";
     position: absolute;
     top: 10px;
@@ -1383,11 +1398,11 @@ html.qidian-ui-active #chat .mes[is_user="false"][mesid]:not([type="assistant_me
 }
 
 /* Pure Editorial Novel Column — hide bulky left chat avatar column for authentic qidian.com prose */
-html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .mesAvatarWrapper {
+html.qidian-ui-active.qd-in-chat #chat .mes:not([type="assistant_message"]):not([is_system="true"]) .mesAvatarWrapper {
     display: none !important;
 }
 
-html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .mes_block {
+html.qidian-ui-active.qd-in-chat #chat .mes:not([type="assistant_message"]):not([is_system="true"]) .mes_block {
     padding-left: 0 !important;
     width: 100% !important;
 }
@@ -1398,7 +1413,7 @@ html.qidian-ui-active[data-qd-stealth="on"] .qd-cm-mini-av {
 }
 
 /* User Action / 本章互动 styled like Qidian's soft rounded "作家说" inset card! */
-html.qidian-ui-active #chat .mes[is_user="true"]:not([type="assistant_message"]) {
+html.qidian-ui-active.qd-in-chat #chat .mes[is_user="true"]:not([type="assistant_message"]) {
     margin: 16px 0 24px 0 !important;
     padding: 15px 20px !important;
     background: var(--qd-note-bg) !important;
@@ -1407,7 +1422,7 @@ html.qidian-ui-active #chat .mes[is_user="true"]:not([type="assistant_message"])
 }
 
 /* Authentic Qidian Chapter Title Header */
-html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .ch_name {
+html.qidian-ui-active.qd-in-chat #chat .mes:not([type="assistant_message"]):not([is_system="true"]) .ch_name {
     align-items: center;
     padding-bottom: 0;
     margin-bottom: 8px;
@@ -1415,14 +1430,14 @@ html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .ch_name {
     border-bottom: none;
 }
 
-html.qidian-ui-active #chat .mes[is_user="true"] .ch_name {
+html.qidian-ui-active.qd-in-chat #chat .mes[is_user="true"] .ch_name {
     padding-bottom: 8px;
     padding-right: 0;
     margin-bottom: 10px;
     border-bottom: 1px solid var(--qd-border);
 }
 
-html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .name_text {
+html.qidian-ui-active.qd-in-chat #chat .mes:not([type="assistant_message"]):not([is_system="true"]) .name_text {
     font-family: var(--qd-font-sans);
     font-size: 23px;
     font-weight: 700;
@@ -1431,12 +1446,12 @@ html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .name_text {
     line-height: 1.35;
 }
 
-html.qidian-ui-active #chat .mes[is_user="false"][mesid] .name_text[data-qd-ch]::before {
+html.qidian-ui-active.qd-in-chat #chat .mes[is_user="false"][mesid]:not([is_system="true"]) .name_text[data-qd-ch]::before {
     content: "第" attr(data-qd-ch) "章  ";
     color: var(--qd-ink);
 }
 
-html.qidian-ui-active #chat .mes[is_user="false"][mesid] .name_text[data-qd-ch]::after {
+html.qidian-ui-active.qd-in-chat #chat .mes[is_user="false"][mesid]:not([is_system="true"]) .name_text[data-qd-ch]::after {
     content: attr(data-qd-ch);
     display: inline-flex;
     align-items: center;
@@ -1453,7 +1468,7 @@ html.qidian-ui-active #chat .mes[is_user="false"][mesid] .name_text[data-qd-ch]:
 }
 
 /* Hide raw timestamp in AI chapter header (elegantly rendered inside .qd-chapter-meta below) */
-html.qidian-ui-active #chat .mes[is_user="false"][mesid]:not([type="assistant_message"]) .timestamp {
+html.qidian-ui-active.qd-in-chat #chat .mes[is_user="false"][mesid]:not([type="assistant_message"]):not([is_system="true"]) .timestamp {
     display: none !important;
 }
 
@@ -1588,13 +1603,37 @@ html.qidian-ui-active #chat .mes .mes_text blockquote p {
     text-indent: 0 !important;
 }
 
+/* Fix ST's fixed-px `code { line-height: var(--mainFontSize); }` overlap bug in status boxes & code blocks! */
 html.qidian-ui-active #chat .mes .mes_text pre {
     background: var(--qd-code-bg) !important;
     border: 1px solid var(--qd-border) !important;
     border-radius: 8px !important;
+    padding: 0 !important;
+    margin: 12px 0 !important;
+    text-indent: 0 !important;
+    font-size: 13.5px !important;
+    line-height: 1.68 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-x: auto !important;
+}
+
+html.qidian-ui-active #chat .mes .mes_text pre code {
+    display: block !important;
     padding: 12px 14px !important;
-    text-indent: 0;
-    overflow-x: auto;
+    border: none !important;
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    line-height: 1.68 !important;
+    letter-spacing: 0 !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    text-indent: 0 !important;
+}
+
+html.qidian-ui-active #chat .mes .mes_text code:not(pre code) {
+    font-size: 0.88em !important;
+    line-height: 1.5 !important;
 }
 
 /* Reasoning Block styled like Qidian "作家说" soft rounded card */
@@ -2749,8 +2788,9 @@ html.qidian-ui-active.qd-mobile-layout[data-qd-shelf-view="grid"] .qd-app-sublin
     font-size: 10.5px;
 }
 
-html.qidian-ui-active.qd-mobile-layout #chat .mes[type="assistant_message"] {
-    margin: 4px 12px 0 12px !important;
+html.qidian-ui-active.qd-mobile-layout #chat .mes[type="assistant_message"],
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #chat .mes[is_system="true"] {
+    margin: 6px 12px 0 12px !important;
     padding: 10px 12px !important;
     font-size: 12px;
 }
@@ -3164,10 +3204,16 @@ html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes .mes_buttons {
     margin-right: 0;
 }
 
-html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]) .mes_text {
-    font-size: clamp(18px, calc(var(--qd-prose-size) + 1.5px), 21px) !important;
-    line-height: 1.82 !important;
-    letter-spacing: 0.025em;
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]):not([is_system="true"]) .mes_text {
+    font-size: var(--qd-prose-size) !important;
+    line-height: 1.84 !important;
+    letter-spacing: 0.02em;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes .mes_text pre,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes .mes_text pre code {
+    font-size: 12.5px !important;
+    line-height: 1.65 !important;
 }
 
 html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]) .mes_text p {
