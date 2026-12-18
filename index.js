@@ -225,10 +225,15 @@ function attachNavLabels() {
     }
 }
 
+function hasAtelierExtension() {
+    return !!(window.__hajimiAtelierUI && typeof window.__hajimiAtelierUI.setEnabled === 'function');
+}
+
 function returnToBookshelfLobby() {
     closeAllOpenDrawers();
     toggleSettingsPanel(false);
-    document.documentElement.classList.remove('qd-mobile-tools-open');
+    toggleMobileTocSheet(false);
+    document.documentElement.classList.remove('qd-mobile-tools-open', 'qd-mob-immersive');
     const hasWelcome = !!document.querySelector('#chat .welcomePanel');
     if (hasWelcome && !document.documentElement.classList.contains('qd-in-chat')) {
         const chat = document.getElementById('chat');
@@ -245,6 +250,15 @@ function returnToBookshelfLobby() {
 }
 
 function openChapterCatalog() {
+    const inChat = document.documentElement.classList.contains('qd-in-chat');
+    if (inChat && document.documentElement.classList.contains('qd-mobile-layout')) {
+        toggleMobileTocSheet();
+        return;
+    }
+    openChatHistoryArchive();
+}
+
+function openChatHistoryArchive() {
     const inChat = document.documentElement.classList.contains('qd-in-chat');
     const selectChat = document.getElementById('option_select_chat');
     if (inChat && selectChat && !selectChat.classList.contains('displayNone')) {
@@ -296,8 +310,11 @@ function ensureHeaderAndDock() {
                     <button type="button" class="qd-pill-btn" id="qd-head-bookshelf" title="直接回到我的书架大厅">
                         <i class="fa-solid fa-book-bookmark"></i>我的书架
                     </button>
-                    <button type="button" class="qd-mob-hot-pill" id="qd-mob-hot-pill" title="查看历史章节目录">
+                    <button type="button" class="qd-mob-hot-pill" id="qd-mob-hot-pill" title="打开本章章节目录">
                         <span id="qd-mob-hot-text">目录</span>
+                    </button>
+                    <button type="button" class="qd-mobile-icon-btn" id="qd-mob-night-btn" title="一键切换夜间 / 日间模式">
+                        <i class="fa-regular fa-moon"></i>
                     </button>
                     <button type="button" class="qd-mobile-icon-btn" id="qd-mobile-nav-btn" title="展开 / 收起酒馆工具栏">
                         <i class="fa-solid fa-bars"></i>
@@ -329,8 +346,15 @@ function ensureHeaderAndDock() {
             e.stopPropagation();
             toggleSettingsPanel();
         });
-        header.querySelector('#qd-mob-hot-pill')?.addEventListener('click', () => {
+        header.querySelector('#qd-mob-hot-pill')?.addEventListener('click', e => {
+            e.stopPropagation();
             openChapterCatalog();
+        });
+        header.querySelector('#qd-mob-night-btn')?.addEventListener('click', e => {
+            e.stopPropagation();
+            const cur = getSettings();
+            const nextPaper = cur.paper === 'night' ? (cur.lastDayPaper || 'parchment') : 'night';
+            saveSettings({ enabled: true, paper: nextPaper });
         });
         header.querySelector('#qd-mobile-nav-btn')?.addEventListener('click', e => {
             e.stopPropagation();
@@ -603,11 +627,15 @@ function updateContextState(cfg) {
     const nightTile = document.getElementById('qd-dock-night');
     const nightLabel = document.getElementById('qd-dock-night-label');
     const nightIcon = nightTile?.querySelector('i');
+    const isNight = cfg.paper === 'night';
     if (nightTile && nightLabel) {
-        const isNight = cfg.paper === 'night';
         nightTile.classList.toggle('is-active', isNight);
         if (nightIcon) nightIcon.className = isNight ? 'fa-regular fa-sun' : 'fa-regular fa-moon';
         nightLabel.textContent = isNight ? '日间' : '夜间';
+    }
+    const mobNightIcon = document.querySelector('#qd-mob-night-btn i');
+    if (mobNightIcon) {
+        mobNightIcon.className = isNight ? 'fa-regular fa-sun' : 'fa-regular fa-moon';
     }
 
     const navTile = document.getElementById('qd-dock-nav');
@@ -830,6 +858,26 @@ function ensureAppBookshelfHeader(cfg) {
     }
 }
 
+function extractProseSummary(mes) {
+    const textEl = mes?.querySelector('.mes_text');
+    if (!textEl) return { wordCount: 0, preview: '' };
+    const clone = textEl.cloneNode(true);
+    clone.querySelectorAll(
+        'pre, code, style, script, iframe, details, button, .TH-render, .TH-collapse-code-block-button, .code-block-header, [hidden]'
+    ).forEach(n => n.remove());
+    const heading = clone.querySelector('h1, h2, h3, h4');
+    let preview = (heading?.textContent || '').trim();
+    if (!preview) {
+        const firstP = Array.from(clone.querySelectorAll('p'))
+            .map(p => (p.textContent || '').trim())
+            .find(t => t.length > 0);
+        preview = firstP || (clone.textContent || '').split(/\n+/).map(l => l.trim()).find(l => l.length > 0) || '';
+    }
+    preview = preview.replace(/\s+/g, ' ').slice(0, 26);
+    const wordCount = (clone.textContent || '').replace(/\s+/g, '').length;
+    return { wordCount, preview };
+}
+
 function enhanceQidianDOM(cfg) {
     ensureAppBookshelfHeader(cfg);
 
@@ -943,9 +991,7 @@ function enhanceQidianDOM(cfg) {
             }
 
             // Authentic Qidian chapter meta strip right below chapter title (book · word count · timestamp)
-            const textEl = mes.querySelector('.mes_text');
-            const rawText = (textEl?.textContent || '').replace(/\s+/g, '');
-            const wordCount = rawText.length;
+            const { wordCount } = extractProseSummary(mes);
             totalWords += wordCount;
             const tsText = (mes.querySelector('.timestamp')?.textContent || '').trim();
             const avatarSrc = mes.querySelector('.avatar img')?.getAttribute('src') || '';
@@ -1138,12 +1184,20 @@ function ensureChapterFooter(cfg, stats = {}) {
             if (cont) cont.click();
             else document.getElementById('send_textarea')?.focus();
         });
-        footer.querySelector('#qd-mob-end-more')?.addEventListener('click', () => openChapterCatalog());
+        footer.querySelector('#qd-mob-end-more')?.addEventListener('click', e => {
+            e.stopPropagation();
+            openChapterCatalog();
+        });
         footer.querySelector('#qd-mob-end-prompt')?.addEventListener('click', () => {
+            document.documentElement.classList.remove('qd-mob-immersive');
+            syncImmersiveBtnUI();
             document.getElementById('send_textarea')?.focus();
         });
         footer.querySelector('#qd-mob-act-shelf')?.addEventListener('click', () => returnToBookshelfLobby());
-        footer.querySelector('#qd-mob-act-toc')?.addEventListener('click', () => openChapterCatalog());
+        footer.querySelector('#qd-mob-act-toc')?.addEventListener('click', e => {
+            e.stopPropagation();
+            openChapterCatalog();
+        });
         footer.querySelector('#qd-mob-act-cont')?.addEventListener('click', () => {
             const cont = document.getElementById('option_continue');
             if (cont) cont.click();
@@ -1158,6 +1212,138 @@ function ensureChapterFooter(cfg, stats = {}) {
     if (cnt) cnt.textContent = `共 ${stats.totalTurns || 0} 幕`;
 }
 
+function syncImmersiveBtnUI() {
+    const btn = document.getElementById('qd-mob-immersive-btn');
+    if (!btn) return;
+    const isPure = document.documentElement.classList.contains('qd-mob-immersive');
+    btn.classList.toggle('is-active', isPure);
+    btn.textContent = isPure ? '写互动' : '纯读';
+    btn.title = isPure ? '展开底部输入框' : '隐藏底部输入框，进入沉浸阅读';
+}
+
+function syncSheetScrim() {
+    let scrim = document.getElementById('qd-sheet-scrim');
+    const settingsOpen = !!document.getElementById('qidian-settings-panel')?.classList.contains('is-open');
+    const tocOpen = !!document.getElementById('qd-mob-toc-sheet')?.classList.contains('is-open');
+    const needScrim = document.documentElement.classList.contains('qd-mobile-layout') && (settingsOpen || tocOpen);
+    if (needScrim && !scrim) {
+        scrim = document.createElement('div');
+        scrim.id = 'qd-sheet-scrim';
+        scrim.addEventListener('click', () => {
+            toggleSettingsPanel(false);
+            toggleMobileTocSheet(false);
+        });
+        document.body.appendChild(scrim);
+    }
+    if (scrim) scrim.classList.toggle('is-open', needScrim);
+}
+
+let tocReverseOrder = false;
+
+function buildMobileTocItems() {
+    const list = document.getElementById('qd-toc-list');
+    const countBadge = document.getElementById('qd-toc-count');
+    if (!list) return;
+    const chapters = Array.from(
+        document.querySelectorAll('#chat .mes[is_user="false"][mesid]:not([type="assistant_message"]):not([is_system="true"])')
+    ).filter(m => m.getAttribute('ch_name') !== 'SillyTavern System');
+
+    if (countBadge) countBadge.textContent = `共 ${chapters.length} 章`;
+
+    const items = chapters.map((mes, idx) => {
+        const chNum = idx + 1;
+        const { wordCount, preview } = extractProseSummary(mes);
+        return { chNum, wordCount, preview: preview || `第 ${chNum} 章正文`, mes };
+    });
+
+    if (tocReverseOrder) items.reverse();
+
+    list.innerHTML = '';
+
+    // Flyleaf entry always first in normal order (or last in reverse)
+    const flyBtn = document.createElement('button');
+    flyBtn.type = 'button';
+    flyBtn.className = 'qd-toc-row is-flyleaf';
+    flyBtn.innerHTML = `
+        <span class="qd-toc-row-main"><i class="fa-regular fa-bookmark"></i>封面扉页</span>
+        <span class="qd-toc-row-meta">开书页</span>
+    `;
+    flyBtn.addEventListener('click', () => {
+        toggleMobileTocSheet(false);
+        const chat = document.getElementById('chat');
+        if (chat) chat.scrollTop = 0;
+    });
+    list.appendChild(flyBtn);
+
+    items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'qd-toc-row';
+        btn.innerHTML = `
+            <span class="qd-toc-row-main"><strong>第${item.chNum}章</strong><span class="qd-toc-row-prev"></span></span>
+            <span class="qd-toc-row-meta">${item.wordCount}字</span>
+        `;
+        const prev = btn.querySelector('.qd-toc-row-prev');
+        if (prev) prev.textContent = item.preview;
+        btn.addEventListener('click', () => {
+            toggleMobileTocSheet(false);
+            item.mes.scrollIntoView({ behavior: 'auto', block: 'start' });
+        });
+        list.appendChild(btn);
+    });
+}
+
+function toggleMobileTocSheet(force) {
+    let sheet = document.getElementById('qd-mob-toc-sheet');
+    if (!sheet) {
+        sheet = document.createElement('aside');
+        sheet.id = 'qd-mob-toc-sheet';
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-label', '章节目录');
+        sheet.innerHTML = `
+            <div class="qd-toc-head">
+                <div class="qd-toc-title-wrap">
+                    <span class="qd-toc-title">章节目录</span>
+                    <span class="qd-toc-count" id="qd-toc-count">共 0 章</span>
+                </div>
+                <div class="qd-toc-head-acts">
+                    <button type="button" class="qd-toc-mini-btn" id="qd-toc-sort" title="切换正序 / 倒序">
+                        <i class="fa-solid fa-arrow-down-short-wide"></i><span id="qd-toc-sort-label">正序</span>
+                    </button>
+                    <button type="button" class="qd-toc-mini-btn" id="qd-toc-archive" title="切换历史聊天存档">
+                        <i class="fa-regular fa-folder-open"></i><span>存档</span>
+                    </button>
+                    <button type="button" class="qd-set-close" id="qd-toc-close" title="关闭">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="qd-toc-list" id="qd-toc-list"></div>
+        `;
+        document.body.appendChild(sheet);
+
+        sheet.querySelector('#qd-toc-close')?.addEventListener('click', () => toggleMobileTocSheet(false));
+        sheet.querySelector('#qd-toc-sort')?.addEventListener('click', () => {
+            tocReverseOrder = !tocReverseOrder;
+            const lbl = sheet.querySelector('#qd-toc-sort-label');
+            if (lbl) lbl.textContent = tocReverseOrder ? '倒序' : '正序';
+            buildMobileTocItems();
+        });
+        sheet.querySelector('#qd-toc-archive')?.addEventListener('click', () => {
+            toggleMobileTocSheet(false);
+            openChatHistoryArchive();
+        });
+    }
+
+    const next = typeof force === 'boolean' ? force : !sheet.classList.contains('is-open');
+    if (next) {
+        toggleSettingsPanel(false);
+        buildMobileTocItems();
+    }
+    sheet.classList.toggle('is-open', next);
+    syncSheetScrim();
+}
+
 function updateMobileReaderProgress() {
     const chat = document.getElementById('chat');
     const progEl = document.getElementById('qd-mob-stat-prog');
@@ -1167,7 +1353,7 @@ function updateMobileReaderProgress() {
         timeEl.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
     }
     if (!chat || !progEl) return;
-    const chapters = chat.querySelectorAll('.mes[is_user="false"][mesid]:not([type="assistant_message"])').length;
+    const chapters = chat.querySelectorAll('.mes[is_user="false"][mesid]:not([type="assistant_message"]):not([is_system="true"])').length;
     const maxScroll = Math.max(1, chat.scrollHeight - chat.clientHeight);
     const pct = chat.scrollHeight <= chat.clientHeight
         ? 100
@@ -1182,19 +1368,32 @@ function ensureMobileReaderStatus(cfg) {
     let bar = document.getElementById('qd-mob-reader-status');
     if (!cfg.enabled) {
         if (bar) bar.remove();
+        document.getElementById('qd-mob-toc-sheet')?.remove();
+        document.getElementById('qd-sheet-scrim')?.remove();
         return;
     }
     if (!bar) {
         bar = document.createElement('div');
         bar.id = 'qd-mob-reader-status';
         bar.innerHTML = `
-            <span id="qd-mob-stat-prog">1/1   0.0%</span>
+            <button type="button" class="qd-mob-stat-prog-btn" id="qd-mob-stat-prog" title="点击打开本章目录">1/1   0.0%</button>
+            <button type="button" class="qd-mob-immersive-btn" id="qd-mob-immersive-btn" title="隐藏底部输入框，进入沉浸阅读">纯读</button>
             <span class="qd-mob-stat-right">
                 <span id="qd-mob-stat-time">--:--</span>
                 <span class="qd-mob-stat-bat" aria-hidden="true"></span>
             </span>
         `;
         formSheld.prepend(bar);
+
+        bar.querySelector('#qd-mob-stat-prog')?.addEventListener('click', e => {
+            e.stopPropagation();
+            toggleMobileTocSheet();
+        });
+        bar.querySelector('#qd-mob-immersive-btn')?.addEventListener('click', e => {
+            e.stopPropagation();
+            document.documentElement.classList.toggle('qd-mob-immersive');
+            syncImmersiveBtnUI();
+        });
 
         const chat = document.getElementById('chat');
         if (chat && !chat.dataset.qdScrollHooked) {
@@ -1220,6 +1419,7 @@ function ensureMobileReaderStatus(cfg) {
             }, 30000);
         }
     }
+    syncImmersiveBtnUI();
     updateMobileReaderProgress();
 }
 
@@ -1238,7 +1438,7 @@ function applyAll(cfg) {
         html.setAttribute('data-qd-stealth', cfg.stealth ? 'on' : 'off');
         html.setAttribute('data-qd-quote-color', cfg.quoteColor ? 'on' : 'off');
     } else {
-        html.classList.remove('qidian-ui-active', 'qd-mobile-layout', 'qd-in-chat', 'qd-show-nav', 'qd-mobile-tools-open', 'qd-settings-open');
+        html.classList.remove('qidian-ui-active', 'qd-mobile-layout', 'qd-in-chat', 'qd-show-nav', 'qd-mobile-tools-open', 'qd-settings-open', 'qd-mob-immersive');
         html.removeAttribute('data-qd-view-mode');
         html.removeAttribute('data-qd-paper');
         html.removeAttribute('data-qd-shelf-view');
@@ -1341,7 +1541,7 @@ function buildSettingsHTML(cfg) {
         </div>
 
         <div class="qd-set-foot">
-            <button type="button" class="qd-opt-btn" id="qd-switch-atelier">切回哈基米工坊</button>
+            <button type="button" class="qd-opt-btn qd-only-atelier" id="qd-switch-atelier">切回哈基米工坊</button>
             <button type="button" class="qd-opt-btn" id="qd-switch-vanilla">还原酒馆原版</button>
         </div>
     `;
@@ -1367,6 +1567,9 @@ function syncControlsUI(cfg) {
         setChk('#qd-chk-quote', cfg.quoteColor);
         setChk('#qd-chk-nav', cfg.showReaderNav);
         setChk('#qd-chk-isolate', cfg.isolateCustomCss !== false);
+
+        const atelierBtn = panel.querySelector('#qd-switch-atelier');
+        if (atelierBtn) atelierBtn.style.display = hasAtelierExtension() ? '' : 'none';
     }
 
     const extChk = document.getElementById('qd-ext-enabled-chk');
@@ -1394,6 +1597,11 @@ function getActiveFrontendId(cfg) {
 function syncBackgroundDrawerShelf(cfg) {
     const shelf = document.getElementById('qd-bg-frontend-shelf');
     if (!shelf) return;
+    const hasAtelier = hasAtelierExtension();
+    const atelierCard = shelf.querySelector('[data-qd-fe="atelier"]');
+    if (atelierCard) atelierCard.style.display = hasAtelier ? '' : 'none';
+    const grid = shelf.querySelector('.qd-bgfs-grid');
+    if (grid) grid.classList.toggle('is-5col', !hasAtelier);
     const activeId = getActiveFrontendId(cfg);
     shelf.querySelectorAll('.qd-bgfs-card').forEach(card => {
         card.classList.toggle('is-active', card.getAttribute('data-qd-fe') === activeId);
@@ -1513,10 +1721,16 @@ function toggleSettingsPanel(force) {
     const tile = document.getElementById('qd-dock-settings');
     if (!panel) return;
     const next = typeof force === 'boolean' ? force : !panel.classList.contains('is-open');
+    if (next) {
+        const atelierBtn = panel.querySelector('#qd-switch-atelier');
+        if (atelierBtn) atelierBtn.style.display = hasAtelierExtension() ? '' : 'none';
+        document.getElementById('qd-mob-toc-sheet')?.classList.remove('is-open');
+    }
     panel.classList.toggle('is-open', next);
     document.documentElement.classList.toggle('qd-settings-open', next);
     if (tile) tile.classList.toggle('is-active', next);
     syncMobileTabState();
+    syncSheetScrim();
 }
 
 function mountSettingsUI() {
@@ -1582,8 +1796,9 @@ function mountSettingsUI() {
         });
 
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && panel.classList.contains('is-open')) {
-                toggleSettingsPanel(false);
+            if (e.key === 'Escape') {
+                if (panel.classList.contains('is-open')) toggleSettingsPanel(false);
+                if (document.getElementById('qd-mob-toc-sheet')?.classList.contains('is-open')) toggleMobileTocSheet(false);
             } else if (e.altKey && e.shiftKey && (e.key === 'Q' || e.key === 'q')) {
                 e.preventDefault();
                 toggleSettingsPanel();
@@ -1606,7 +1821,7 @@ function mountSettingsUI() {
                 <div style="display:flex;flex-direction:column;gap:8px;padding:8px;">
                     <label class="checkbox_label">
                         <input id="qd-ext-enabled-chk" type="checkbox" ${cfg.enabled ? 'checked' : ''}>
-                        <span>启用起点中文网风格前端（自动与哈基米异想工坊互斥）</span>
+                        <span>启用起点风格阅读端界面</span>
                     </label>
                     <div class="flex-container" style="gap:8px;">
                         <button type="button" id="qd-ext-open-btn" class="menu_button menu_button_default">打开起点阅读设置</button>
@@ -1718,11 +1933,12 @@ const ctx = getContextSafe();
 const events = ctx?.eventTypes ?? ctx?.event_types;
 if (ctx?.eventSource && events) {
     ctx.eventSource.on(events.APP_READY ?? events.APP_INITIALIZED, initQidianUI);
-    for (const ev of [events.CHAT_CHANGED, events.MESSAGE_RECEIVED, events.MESSAGE_SENT, events.MESSAGE_DELETED]) {
+    for (const ev of [events.CHAT_CHANGED, events.MESSAGE_RECEIVED, events.MESSAGE_SENT, events.MESSAGE_DELETED, events.SETTINGS_UPDATED]) {
         if (ev) {
             ctx.eventSource.on(ev, () => {
                 const cfg = getSettings();
                 if (cfg.enabled) {
+                    syncCustomStyleIsolation(cfg);
                     enhanceQidianDOM(cfg);
                     updateContextState(cfg);
                 }

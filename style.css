@@ -1558,11 +1558,29 @@ html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .mes_text {
     color: var(--qd-ink) !important;
     padding: 0 !important;
     letter-spacing: 0.015em;
+    overflow-wrap: anywhere;
 }
 
-html.qidian-ui-active #chat .mes[is_user="false"]:not([type="assistant_message"]) .mes_text p {
+/* Only indent direct prose paragraphs so character-card custom HTML status panels / tables stay untouched */
+html.qidian-ui-active #chat .mes[is_user="false"]:not([type="assistant_message"]):not([is_system="true"]) .mes_text > p {
     text-indent: var(--qd-indent);
     margin: 0 0 1.12em 0;
+}
+
+html.qidian-ui-active #chat .mes .mes_text img:not(.mes_img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+html.qidian-ui-active #chat .mes .mes_text table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    font-size: 13.5px;
+    line-height: 1.55;
+    border-collapse: collapse;
+    margin: 10px 0;
 }
 
 html.qidian-ui-active #chat .mes[is_user="true"] .mes_text {
@@ -2221,6 +2239,10 @@ html.qidian-ui-active .bg_example .BGSampleTitle {
     gap: 8px;
 }
 
+.qd-bgfs-grid.is-5col {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .qd-bgfs-card {
     position: relative;
     display: flex;
@@ -2318,8 +2340,23 @@ html.qidian-ui-active .bg_example .BGSampleTitle {
 .qd-mob-inline-footer,
 #qd-mob-flyleaf,
 .qd-mob-end-wrap,
-#qd-mob-reader-status {
+#qd-mob-reader-status,
+#qd-mob-toc-sheet,
+#qd-sheet-scrim {
     display: none;
+}
+
+/* Native touch polish across all Qidian interactive elements */
+#qidian-header button,
+#qidian-mobile-tabbar button,
+#qidian-side-dock button,
+#qidian-settings-panel button,
+#qd-mob-toc-sheet button,
+#qd-chapter-footer button,
+#qidian-view-switcher button,
+.qd-app-canopy button,
+.qd-app-shelfbar button {
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* --------------------------------------------------------------------------
@@ -3386,13 +3423,14 @@ html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-mob-end-wrap {
     color: var(--qd-red-bright);
 }
 
-/* --- B6. Mobile Bottom Reading Progress & Clock Bar + Seamless Composer --- */
+/* --- B6. Mobile Bottom Reading Progress, Pure-Read Toggle & Clock Bar + Seamless Composer --- */
 html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-mob-reader-status {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 22px;
-    padding: 0 18px;
+    gap: 8px;
+    min-height: 24px;
+    padding: 0 16px;
     background: var(--qd-sheet-bg);
     color: var(--qd-ink-muted);
     font-family: var(--qd-font-sans);
@@ -3400,6 +3438,49 @@ html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-mob-reader-status {
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
     user-select: none;
+}
+
+.qd-mob-stat-prog-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    padding: 2px 0;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+}
+
+.qd-mob-stat-prog-btn:active {
+    opacity: 0.65;
+}
+
+.qd-mob-immersive-btn {
+    border: none;
+    background: var(--qd-mob-card-bg);
+    color: var(--qd-ink-muted);
+    font-family: var(--qd-font-sans);
+    font-size: 10px;
+    height: 18px;
+    padding: 0 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.qd-mob-immersive-btn.is-active {
+    color: var(--qd-red-bright);
+    background: var(--qd-red-soft);
+    font-weight: 600;
+}
+
+/* Pure-Read Immersive Mode: hides composer so prose fills the entire mobile screen */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mob-immersive #send_form {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mob-immersive #qd-mob-reader-status {
+    padding: 4px 16px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0 0 var(--qd-mob-radius) var(--qd-mob-radius);
 }
 
 .qd-mob-stat-right {
@@ -3445,14 +3526,218 @@ html.qidian-ui-active.qd-mobile-layout.qd-in-chat #send_form {
     border-right: none !important;
     border-bottom: none !important;
     border-top: none !important;
-    padding: 4px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 3px 10px calc(7px + env(safe-area-inset-bottom, 0px)) !important;
     box-shadow: none !important;
 }
 
 html.qidian-ui-active.qd-mobile-layout.qd-in-chat #nonQRFormItems {
     background: var(--qd-mob-card-bg);
-    border-radius: 999px;
+    border-radius: 22px;
     padding: 2px 6px;
+}
+
+html.qidian-ui-active.qd-mobile-layout #send_textarea {
+    max-height: 112px !important;
+    overflow-y: auto !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qr--bar {
+    padding: 4px 10px 2px !important;
+    gap: 6px !important;
+    background: var(--qd-sheet-bg) !important;
+}
+
+/* Mobile Bottom-Sheet Dimmed Scrim & Authentic 起点读书 App Chapter TOC Sheet */
+html.qidian-ui-active.qd-mobile-layout #qd-sheet-scrim.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.42);
+    z-index: 9510;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--qd-mob-bottom);
+    margin: 0 auto;
+    width: var(--qd-mob-w);
+    max-width: var(--qd-mob-w);
+    max-height: 74dvh;
+    z-index: 9525;
+    background: var(--qd-popover-bg);
+    color: var(--qd-ink);
+    border-top: 1px solid var(--qd-border-strong);
+    border-radius: 18px 18px var(--qd-mob-radius) var(--qd-mob-radius);
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28);
+    padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    font-family: var(--qd-font-sans);
+    flex-direction: column;
+    overflow: hidden;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet.is-open {
+    display: flex;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--qd-border-strong);
+    margin: 0 auto 10px;
+    flex-shrink: 0;
+}
+
+.qd-toc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--qd-border);
+    flex-shrink: 0;
+}
+
+.qd-toc-title-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.qd-toc-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--qd-ink);
+}
+
+.qd-toc-count {
+    font-size: 11.5px;
+    color: var(--qd-ink-muted);
+}
+
+.qd-toc-head-acts {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qd-toc-mini-btn {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--qd-border);
+    background: var(--qd-sheet-bg);
+    color: var(--qd-ink-2);
+    font-family: var(--qd-font-sans);
+    font-size: 11.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+}
+
+.qd-toc-mini-btn:hover {
+    border-color: var(--qd-red);
+    color: var(--qd-red);
+}
+
+.qd-toc-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+    padding: 4px 0;
+}
+
+.qd-toc-row {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--qd-border);
+    background: transparent;
+    color: var(--qd-ink);
+    padding: 12px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--qd-font-sans);
+}
+
+.qd-toc-row:last-child {
+    border-bottom: none;
+}
+
+.qd-toc-row:active,
+.qd-toc-row:hover {
+    background: var(--qd-red-soft);
+}
+
+.qd-toc-row-main {
+    flex: 1;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.qd-toc-row-main strong {
+    font-weight: 600;
+    color: var(--qd-ink);
+    flex-shrink: 0;
+}
+
+.qd-toc-row.is-flyleaf .qd-toc-row-main {
+    color: var(--qd-red);
+    font-weight: 600;
+}
+
+.qd-toc-row-prev {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--qd-ink-2);
+    font-size: 12.5px;
+}
+
+.qd-toc-row-meta {
+    font-size: 11px;
+    color: var(--qd-ink-muted);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Keep native ST menus & popups cleanly bounded on narrow mobile phones */
+html.qidian-ui-active.qd-mobile-layout #options,
+html.qidian-ui-active.qd-mobile-layout #extensionsMenu,
+html.qidian-ui-active.qd-mobile-layout .popup,
+html.qidian-ui-active.qd-mobile-layout #dialogue_popup,
+html.qidian-ui-active.qd-mobile-layout #character_popup {
+    max-width: calc(var(--qd-mob-w) - 16px) !important;
+    border-radius: 14px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #options,
+html.qidian-ui-active.qd-mobile-layout #extensionsMenu {
+    max-height: 58dvh !important;
+    overflow-y: auto !important;
+    touch-action: pan-y;
+}
+
+/* Slightly taller touch targets inside Mobile Bottom-Sheet Settings */
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel .qd-opt-btn,
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel .qd-stepper button,
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel .qd-stepper span {
+    height: 36px;
+    line-height: 36px;
 }
 
 html.qidian-ui-active.qd-mobile-layout #leftSendForm,
@@ -3584,7 +3869,8 @@ html.qidian-ui-active.qd-mobile-layout .qd-bgfs-alpha input[type="range"] {
     width: 72px;
 }
 
-html.qidian-ui-active.qd-mobile-layout .qd-bgfs-grid {
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-grid,
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-grid.is-5col {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
 }
@@ -3641,6 +3927,11 @@ html.qidian-ui-active.qd-mobile-layout #Backgrounds .bg_example .mobile-only-men
     html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-mob-reader-status {
         border-left: 1px solid var(--qd-border-strong) !important;
         border-right: 1px solid var(--qd-border-strong) !important;
+    }
+
+    html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mob-immersive #qd-mob-reader-status {
+        border-bottom: 1px solid var(--qd-border-strong) !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
     }
 
     html.qidian-ui-active.qd-mobile-layout.qd-in-chat #send_form {
