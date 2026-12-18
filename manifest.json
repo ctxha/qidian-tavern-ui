@@ -1,0 +1,12 @@
+{
+    "display_name": "起点风格 · 酒馆阅读端",
+    "loading_order": 1000,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "ctxha & 哈基米 (Gemini)",
+    "version": "1.0.0",
+    "homePage": "https://github.com/ctxha/qidian-tavern-ui",
+    "auto_update": true
+}

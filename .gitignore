@@ -1,0 +1,6 @@
+.DS_Store
+Thumbs.db
+*.log
+.env
+*.pem
+*_ed25519

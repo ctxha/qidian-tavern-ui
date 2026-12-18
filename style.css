@@ -1,0 +1,3615 @@
+/* ==========================================================================
+   起点中文网 · 起点酒馆阅读端 (Qidian Tavern UI for SillyTavern 1.19+)
+   Faithful homage to Qidian.com Bookstore Lobby + Qidian Chapter Reader
+   Zero backdrop-filter · Zero heavy SVG filters · 120fps pure paper & ink!
+   Strictly scoped under html.qidian-ui-active for instant lossless switching.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. PAPER & INK THEME TOKENS (4 Classic Qidian Reader Palettes)
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active {
+    height: 100dvh !important;
+
+    /* Signature Qidian Dual-Tone Brand Reds */
+    --qd-red: #bf2c24;
+    --qd-red-bright: #ed4259;
+    --qd-red-hover: #d9364e;
+    --qd-red-soft: rgba(191, 44, 36, 0.08);
+    --qd-red-border: rgba(191, 44, 36, 0.24);
+    --qd-nav-bg: #3e3d43;
+    --qd-nav-active: #252428;
+
+    /* Layout metrics */
+    --qd-header-h: 52px;
+    --qd-nav-h: 40px;
+    --qd-sheet-w: 900px;
+    --qd-prose-size: 18px;
+    --qd-line-height: 1.88;
+    --qd-indent: 2em;
+
+    /* Authentic Chinese Webnovel Fonts (all installed locally) */
+    --qd-font-sans: "Microsoft YaHei UI", "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", sans-serif;
+    --qd-font-serif: "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+    --qd-font-kai: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    --qd-font-mono: "Cascadia Code", "Consolas", monospace;
+    --qd-font-prose: var(--qd-font-sans);
+
+    --mainFontFamily: var(--qd-font-sans);
+    --monoFontFamily: var(--qd-font-mono);
+    --shadowWidth: 0;
+}
+
+/* Font Modes */
+html.qidian-ui-active[data-qd-font="yahei"] { --qd-font-prose: var(--qd-font-sans); }
+html.qidian-ui-active[data-qd-font="songti"] { --qd-font-prose: var(--qd-font-serif); }
+html.qidian-ui-active[data-qd-font="kaiti"] { --qd-font-prose: var(--qd-font-kai); }
+
+/* Toggleable Paragraph Indent */
+html.qidian-ui-active[data-qd-indent="off"] { --qd-indent: 0; }
+
+/* ---- PAPER 1 (DEFAULT): 经典羊皮纸 (Qidian Authentic Parchment) ---- */
+html.qidian-ui-active,
+html.qidian-ui-active[data-qd-paper="parchment"] {
+    --qd-outer-bg: #eae5d8;
+    --qd-lobby-bg: #f7f6f2;
+    --qd-sheet-bg: #f6f1e7;
+    --qd-card-bg: #fcfaf5;
+    --qd-card-hover: #fffdf8;
+    --qd-tile-bg: #f9f7f2;
+    --qd-tile-hover: #ffffff;
+    --qd-user-bg: #f3ebe0;
+    --qd-note-bg: rgba(130, 118, 96, 0.075);
+    --qd-ribbon-bg: rgba(140, 128, 108, 0.24);
+    --qd-author-blue: #4c82b8;
+    --qd-input-bg: #fbf8f1;
+    --qd-popover-bg: #fcfaf5;
+    --qd-code-bg: #ede7d9;
+
+    --qd-ink: #262626;
+    --qd-ink-2: #595959;
+    --qd-ink-muted: #8c8c8c;
+    --qd-em: #6b6154;
+    --qd-quote: #262626;
+    --qd-quote-accent: #8f3529;
+    --qd-border: #e2ddd2;
+    --qd-border-strong: #d4cdc0;
+    --qd-shadow: 0 2px 10px rgba(60, 48, 30, 0.06);
+    --qd-color-scheme: light;
+
+    /* Override ST alpha helper vars so every native drawer & popup stays razor-crisp */
+    --white20a: rgba(38, 38, 38, 0.08);
+    --white30a: rgba(38, 38, 38, 0.11);
+    --white50a: rgba(38, 38, 38, 0.24);
+    --white70a: rgba(38, 38, 38, 0.45);
+    --black30a: rgba(38, 38, 38, 0.06);
+    --black50a: rgba(38, 38, 38, 0.12);
+    --black70a: rgba(38, 38, 38, 0.18);
+    --grey10: rgb(246, 241, 231);
+    --grey30: rgb(222, 215, 202);
+    --grey70: rgb(110, 104, 96);
+    --greyCAIbg: rgb(242, 236, 224);
+    --ivory: rgb(38, 38, 38);
+}
+
+/* ---- PAPER 2: 护眼豆沙绿 (Classic Qidian Eye-Care Green) ---- */
+html.qidian-ui-active[data-qd-paper="green"] {
+    --qd-outer-bg: #d4e2c2;
+    --qd-lobby-bg: #eaf1e0;
+    --qd-sheet-bg: #e3edcd;
+    --qd-card-bg: #ebf3da;
+    --qd-card-hover: #f3f8e8;
+    --qd-tile-bg: #ebf3db;
+    --qd-tile-hover: #f6faee;
+    --qd-user-bg: #d9e6c1;
+    --qd-note-bg: rgba(68, 96, 56, 0.085);
+    --qd-ribbon-bg: rgba(74, 102, 62, 0.22);
+    --qd-author-blue: #3f7c78;
+    --qd-input-bg: #eef5df;
+    --qd-popover-bg: #f0f6e4;
+    --qd-code-bg: #d5e2bd;
+
+    --qd-ink: #222b20;
+    --qd-ink-2: #4b5a47;
+    --qd-ink-muted: #73846e;
+    --qd-em: #52634e;
+    --qd-quote: #222b20;
+    --qd-quote-accent: #9a3529;
+    --qd-border: #c9d9b4;
+    --qd-border-strong: #b6c99e;
+    --qd-shadow: 0 2px 10px rgba(38, 56, 30, 0.06);
+    --qd-color-scheme: light;
+
+    --white20a: rgba(34, 43, 32, 0.08);
+    --white30a: rgba(34, 43, 32, 0.12);
+    --white50a: rgba(34, 43, 32, 0.25);
+    --white70a: rgba(34, 43, 32, 0.48);
+    --black30a: rgba(34, 43, 32, 0.06);
+    --black50a: rgba(34, 43, 32, 0.12);
+    --black70a: rgba(34, 43, 32, 0.18);
+    --grey10: rgb(227, 237, 205);
+    --grey30: rgb(198, 214, 174);
+    --grey70: rgb(88, 102, 82);
+    --greyCAIbg: rgb(220, 232, 198);
+    --ivory: rgb(34, 43, 32);
+}
+
+/* ---- PAPER 3: 起点素白 (Clean Pure White) ---- */
+html.qidian-ui-active[data-qd-paper="white"] {
+    --qd-outer-bg: #f2f2f2;
+    --qd-lobby-bg: #f7f7f7;
+    --qd-sheet-bg: #ffffff;
+    --qd-card-bg: #ffffff;
+    --qd-card-hover: #fafafa;
+    --qd-tile-bg: #ffffff;
+    --qd-tile-hover: #fafafa;
+    --qd-user-bg: #f8f5f5;
+    --qd-note-bg: #f5f5f5;
+    --qd-ribbon-bg: #e2e2e2;
+    --qd-author-blue: #4a80c0;
+    --qd-input-bg: #ffffff;
+    --qd-popover-bg: #ffffff;
+    --qd-code-bg: #f4f4f5;
+
+    --qd-ink: #222222;
+    --qd-ink-2: #555555;
+    --qd-ink-muted: #8c8c8c;
+    --qd-em: #666666;
+    --qd-quote: #222222;
+    --qd-quote-accent: #bf2c24;
+    --qd-border: #e6e6e6;
+    --qd-border-strong: #d6d6d6;
+    --qd-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --qd-color-scheme: light;
+
+    --white20a: rgba(0, 0, 0, 0.07);
+    --white30a: rgba(0, 0, 0, 0.10);
+    --white50a: rgba(0, 0, 0, 0.22);
+    --white70a: rgba(0, 0, 0, 0.45);
+    --black30a: rgba(0, 0, 0, 0.05);
+    --black50a: rgba(0, 0, 0, 0.11);
+    --black70a: rgba(0, 0, 0, 0.18);
+    --grey10: rgb(248, 248, 248);
+    --grey30: rgb(224, 224, 224);
+    --grey70: rgb(108, 108, 108);
+    --greyCAIbg: rgb(244, 244, 244);
+    --ivory: rgb(34, 34, 34);
+}
+
+/* ---- PAPER 4: 起点夜间 (Qidian Night Mode) ---- */
+html.qidian-ui-active[data-qd-paper="night"] {
+    --qd-outer-bg: #121214;
+    --qd-lobby-bg: #141417;
+    --qd-sheet-bg: #1c1c1f;
+    --qd-card-bg: #222226;
+    --qd-card-hover: #28282d;
+    --qd-tile-bg: #222226;
+    --qd-tile-hover: #2c2c32;
+    --qd-user-bg: #282124;
+    --qd-note-bg: rgba(255, 255, 255, 0.05);
+    --qd-ribbon-bg: rgba(255, 255, 255, 0.14);
+    --qd-author-blue: #7aa7d9;
+    --qd-input-bg: #202024;
+    --qd-popover-bg: #222226;
+    --qd-code-bg: #151518;
+
+    --qd-ink: #cbc7be;
+    --qd-ink-2: #9b978f;
+    --qd-ink-muted: #6f6c66;
+    --qd-em: #9b96a0;
+    --qd-quote: #cbc7be;
+    --qd-quote-accent: #e5736e;
+    --qd-border: #2e2e33;
+    --qd-border-strong: #3d3d44;
+    --qd-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --qd-color-scheme: dark;
+}
+
+/* Dialogue color accent toggle */
+html.qidian-ui-active[data-qd-quote-color="on"] #chat .mes .mes_text q {
+    color: var(--qd-quote-accent) !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. GLOBAL 120FPS ZERO-BLUR FOUNDATION
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active * {
+    text-shadow: none !important;
+}
+
+html.qidian-ui-active #top-bar,
+html.qidian-ui-active #chat,
+html.qidian-ui-active #send_form,
+html.qidian-ui-active .drawer-content,
+html.qidian-ui-active #options,
+html.qidian-ui-active #extensionsMenu,
+html.qidian-ui-active .popup {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html.qidian-ui-active body {
+    background-color: var(--qd-outer-bg) !important;
+    background-image: none !important;
+    color: var(--qd-ink) !important;
+    font-family: var(--qd-font-sans) !important;
+    color-scheme: var(--qd-color-scheme);
+}
+
+/* Background Image Visibility: hidden in pure-paper mode, smoothly revealed when scene bg is active! */
+html.qidian-ui-active:not([data-qd-bg="on"]) #bg1 {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+html.qidian-ui-active[data-qd-bg="on"] {
+    background-color: var(--qd-outer-bg);
+}
+
+html.qidian-ui-active[data-qd-bg="on"] body {
+    background-color: transparent !important;
+}
+
+html.qidian-ui-active[data-qd-bg="on"] #bg1 {
+    opacity: 1 !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100dvw !important;
+    height: 100dvh !important;
+    z-index: -1 !important;
+    pointer-events: none;
+}
+
+html.qidian-ui-active[data-qd-bg="on"] #chat {
+    background: color-mix(in srgb, var(--qd-sheet-bg) var(--qd-sheet-pct, 92%), transparent) !important;
+}
+
+html.qidian-ui-active[data-qd-bg="on"]:not(.qd-in-chat) #chat {
+    background: color-mix(in srgb, var(--qd-card-bg) var(--qd-sheet-pct, 92%), transparent) !important;
+}
+
+html.qidian-ui-active[data-qd-bg="on"] #send_form {
+    background: color-mix(in srgb, var(--qd-input-bg) var(--qd-sheet-pct, 92%), transparent) !important;
+}
+
+html.qidian-ui-active #hajimi-studio-nav-wrap,
+html.qidian-ui-active #hajimi-masthead,
+html.qidian-ui-active #hajimi-ambient-stage {
+    display: none !important;
+}
+
+/* Slim Paper Scrollbars */
+html.qidian-ui-active ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+html.qidian-ui-active ::-webkit-scrollbar-track {
+    background: transparent;
+}
+html.qidian-ui-active ::-webkit-scrollbar-thumb {
+    background: var(--qd-border-strong);
+    border-radius: 999px;
+}
+html.qidian-ui-active ::-webkit-scrollbar-thumb:hover {
+    background: var(--qd-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   3. AUTHENTIC QIDIAN TOP BRAND HEADER (#qidian-header)
+   -------------------------------------------------------------------------- */
+#qidian-header {
+    display: none;
+}
+
+html.qidian-ui-active #qidian-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--qd-header-h);
+    background: var(--qd-card-bg);
+    border-bottom: 1px solid var(--qd-border);
+    z-index: 3006;
+    padding: 0 18px;
+}
+
+html.qidian-ui-active.qd-in-chat #qidian-header {
+    background: var(--qd-outer-bg);
+    border-bottom: 1px solid var(--qd-border);
+}
+
+.qd-header-inner {
+    width: 100%;
+    max-width: min(1140px, 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+/* Original Brand Logo Lockup: 奇点书馆 (Singularity Press) */
+.qd-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+}
+
+.qd-brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: block;
+    border-radius: 7px;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.qd-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.qd-brand-main {
+    font-family: var(--qd-font-sans);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--qd-ink);
+    line-height: 1.1;
+}
+
+.qd-brand-sub {
+    font-family: var(--qd-font-sans);
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--qd-ink-muted);
+    letter-spacing: 0.22em;
+    line-height: 1.05;
+}
+
+html.qidian-ui-active.qd-in-chat .qd-brand-mark {
+    width: 26px;
+    height: 26px;
+    opacity: 0.88;
+}
+
+html.qidian-ui-active.qd-in-chat .qd-brand-main {
+    font-size: 15.5px;
+    color: var(--qd-ink-2);
+    font-weight: 700;
+}
+
+html.qidian-ui-active.qd-in-chat .qd-brand-sub {
+    display: none;
+}
+
+/* Center Slot: Search Bar in Lobby / Breadcrumb in Reader */
+.qd-header-center {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qd-search-box {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 380px;
+    height: 34px;
+    border: 1px solid var(--qd-border-strong);
+    border-radius: 2px;
+    overflow: hidden;
+    background: var(--qd-input-bg);
+}
+
+.qd-search-box input {
+    flex: 1;
+    height: 100%;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    color: var(--qd-ink) !important;
+    padding: 0 12px !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+}
+
+.qd-search-btn {
+    width: 40px;
+    height: 100%;
+    border: none;
+    background: var(--qd-red);
+    color: #fff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+}
+.qd-search-btn:hover {
+    background: var(--qd-red-bright);
+}
+
+/* Interactive Clickable Breadcrumb Bar */
+.qd-breadcrumb {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--qd-ink-muted);
+    min-width: 0;
+    max-width: 100%;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: var(--qd-sheet-bg);
+    border: 1px solid var(--qd-border);
+}
+
+.qd-bc-btn {
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-2);
+    font-family: var(--qd-font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    max-width: 240px;
+}
+
+.qd-bc-btn:hover {
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+}
+
+.qd-bc-btn.is-current {
+    color: var(--qd-ink);
+    font-weight: 700;
+}
+
+.qd-bc-btn.is-current:hover {
+    color: var(--qd-red);
+}
+
+.qd-bc-book-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.qd-breadcrumb-sep {
+    opacity: 0.45;
+    font-size: 12px;
+    user-select: none;
+}
+
+html.qidian-ui-active.qd-in-chat .qd-search-box {
+    display: none;
+}
+html.qidian-ui-active.qd-in-chat .qd-breadcrumb {
+    display: flex;
+}
+
+/* Header Right Actions */
+.qd-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.qd-api-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--qd-ink-muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--qd-border);
+    background: var(--qd-sheet-bg);
+}
+
+.qd-api-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--qd-red-bright);
+}
+.qd-api-badge.is-online .qd-api-dot {
+    background: #2f9e66;
+}
+.qd-api-badge.is-online {
+    color: #2f9e66;
+}
+
+.qd-pill-btn {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 4px;
+    border: 1px solid var(--qd-border-strong);
+    background: var(--qd-tile-bg);
+    color: var(--qd-ink-2);
+    font-size: 12.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+.qd-pill-btn:hover {
+    color: var(--qd-red);
+    border-color: var(--qd-red-border);
+}
+
+.qd-cta-red {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 4px;
+    border: none;
+    background: var(--qd-red-bright);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+.qd-cta-red:hover {
+    background: var(--qd-red);
+}
+
+/* --------------------------------------------------------------------------
+   4. QIDIAN DARK CHARCOAL CATEGORY NAV BAR (#top-bar + #top-settings-holder)
+   Shown in Lobby (authentic Qidian #3E3D43 bar), collapsible in Chapter Reader!
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active #top-bar {
+    position: fixed !important;
+    top: var(--qd-header-h) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: var(--qd-nav-h) !important;
+    background: var(--qd-nav-bg) !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    z-index: 3004 !important;
+}
+
+html.qidian-ui-active #top-settings-holder {
+    position: fixed !important;
+    top: var(--qd-header-h) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: min(1140px, 100%) !important;
+    height: var(--qd-nav-h) !important;
+    padding: 0 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: transparent !important;
+    z-index: 3005 !important;
+}
+
+/* In Reader Mode with clean reader enabled, fold the dark charcoal nav bar out of sight
+   (still toggleable anytime via "更多" on the right Qidian floating paper toolbar!) */
+html.qidian-ui-active.qd-in-chat:not(.qd-show-nav) #top-bar {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-in-chat:not(.qd-show-nav) #top-settings-holder {
+    height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+html.qidian-ui-active.qd-in-chat:not(.qd-show-nav) #top-settings-holder > .drawer > .drawer-toggle {
+    display: none !important;
+}
+
+html.qidian-ui-active #top-settings-holder > .drawer {
+    flex: 1 1 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.qidian-ui-active #top-settings-holder .drawer-toggle {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Authentic Qidian White-on-Charcoal Text+Icon Navigation Tabs */
+html.qidian-ui-active #top-settings-holder .drawer-icon {
+    width: 100%;
+    height: 100%;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px !important;
+    color: rgba(255, 255, 255, 0.88) !important;
+    opacity: 1 !important;
+    padding: 0 8px !important;
+    border-radius: 0 !important;
+    position: relative;
+    white-space: nowrap;
+}
+
+html.qidian-ui-active #top-settings-holder .drawer-icon[data-qd-label]::after {
+    content: attr(data-qd-label);
+    font-family: var(--qd-font-sans);
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+}
+
+html.qidian-ui-active #top-settings-holder .drawer-icon:hover {
+    background: var(--qd-nav-active);
+    color: #ffffff !important;
+}
+
+html.qidian-ui-active #top-settings-holder .drawer-icon.openIcon {
+    background: var(--qd-nav-active);
+    color: #ffffff !important;
+    box-shadow: inset 0 -3px 0 var(--qd-red-bright);
+}
+
+html.qidian-ui-active #API-status-top.fa-plug-circle-exclamation {
+    color: #ff9e9e !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. QIDIAN RIGHT FLOATING PAPER TOOL TILES (Authentic read.qidian.com!)
+   60x60px rounded-square paper buttons floating beside the reading sheet
+   -------------------------------------------------------------------------- */
+#qidian-side-dock {
+    display: none;
+}
+
+html.qidian-ui-active #qidian-side-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: fixed;
+    right: max(14px, calc((100dvw - var(--qd-sheet-w)) / 2 - 74px));
+    top: calc(var(--qd-header-h) + var(--qd-nav-h) + 18px);
+    z-index: 2990;
+}
+
+html.qidian-ui-active.qd-in-chat:not(.qd-show-nav) #qidian-side-dock {
+    top: calc(var(--qd-header-h) + 20px);
+}
+
+.qd-dock-tile {
+    width: 58px;
+    height: 58px;
+    border-radius: 10px;
+    border: 1px solid var(--qd-border);
+    background: var(--qd-sheet-bg);
+    color: var(--qd-ink-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    font-family: var(--qd-font-sans);
+    font-size: 11px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    padding: 0;
+}
+
+.qd-dock-tile.qd-dock-top-tile {
+    height: 44px;
+    margin-top: 2px;
+}
+
+.qd-dock-tile i {
+    font-size: 16px;
+    color: var(--qd-ink);
+}
+
+.qd-dock-tile:hover {
+    background: var(--qd-tile-hover);
+    border-color: var(--qd-red-border);
+    color: var(--qd-red);
+}
+
+.qd-dock-tile:hover i {
+    color: var(--qd-red);
+}
+
+.qd-dock-tile.is-active {
+    border-color: var(--qd-red);
+    color: var(--qd-red);
+    background: var(--qd-card-hover);
+}
+.qd-dock-tile.is-active i {
+    color: var(--qd-red);
+}
+
+/* --------------------------------------------------------------------------
+   6. CENTERED READING PAPER SHEET (#sheld, #chat, #send_form)
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active body:not(.movingUI):not(.waifuMode) #sheld {
+    position: fixed !important;
+    top: calc(var(--qd-header-h) + var(--qd-nav-h) + 12px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: min(var(--qd-sheet-w), calc(100dvw - 156px)) !important;
+    max-width: calc(100dvw - 24px) !important;
+    height: calc(100dvh - var(--qd-header-h) - var(--qd-nav-h) - 48px) !important;
+    max-height: calc(100dvh - var(--qd-header-h) - var(--qd-nav-h) - 48px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    overflow: visible !important;
+    z-index: 30;
+}
+
+html.qidian-ui-active.qd-in-chat:not(.qd-show-nav) body:not(.movingUI):not(.waifuMode) #sheld {
+    top: calc(var(--qd-header-h) + 14px) !important;
+    height: calc(100dvh - var(--qd-header-h) - 50px) !important;
+    max-height: calc(100dvh - var(--qd-header-h) - 50px) !important;
+}
+
+/* The Iconic Qidian Paper Sheet (generous editorial side margins matching qidian.com!) */
+html.qidian-ui-active #chat {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    bottom: auto !important;
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+    padding: 32px 84px 40px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+/* Lobby uses Qidian Mobile App edge-to-edge crimson canopy + curved-up bookshelf sheet */
+html.qidian-ui-active:not(.qd-in-chat) #chat {
+    background: var(--qd-card-bg) !important;
+    padding: 0 0 24px 0 !important;
+    border-radius: 14px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+/* Composer Dock (Qidian Comment / Chapter Continuation Box) */
+html.qidian-ui-active #form_sheld {
+    margin: 0 !important;
+    width: 100% !important;
+    flex-shrink: 0;
+}
+
+html.qidian-ui-active #send_form {
+    background: var(--qd-input-bg) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 8px !important;
+    box-shadow: var(--qd-shadow) !important;
+    padding: 4px 8px !important;
+}
+
+html.qidian-ui-active #send_form:has(#send_textarea:focus),
+html.qidian-ui-active #send_form:has(#send_textarea:focus-visible) {
+    border-color: var(--qd-red) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 2px var(--qd-red-soft) !important;
+}
+
+html.qidian-ui-active #nonQRFormItems {
+    align-items: center;
+    column-gap: 6px;
+    font-size: 15px;
+}
+
+html.qidian-ui-active #leftSendForm,
+html.qidian-ui-active #rightSendForm {
+    align-items: center;
+    gap: 4px;
+    padding: 0 2px;
+}
+
+html.qidian-ui-active #leftSendForm > div:not(.displayNone),
+html.qidian-ui-active #rightSendForm > div:not(.mes_stop):not(.stscript_btn):not(.displayNone),
+html.qidian-ui-active #options_button:not(.displayNone) {
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
+    color: var(--qd-ink-2);
+    opacity: 0.82 !important;
+    align-items: center;
+    justify-content: center;
+}
+
+html.qidian-ui-active #leftSendForm > div:hover,
+html.qidian-ui-active #rightSendForm > div:not(.mes_stop):hover,
+html.qidian-ui-active #options_button:hover {
+    opacity: 1 !important;
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+    filter: none !important;
+}
+
+html.qidian-ui-active #send_but {
+    background: var(--qd-red-bright) !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+html.qidian-ui-active #send_but:hover {
+    background: var(--qd-red) !important;
+    color: #ffffff !important;
+}
+
+html.qidian-ui-active #send_textarea {
+    background: transparent !important;
+    color: var(--qd-ink) !important;
+    font-family: var(--qd-font-sans) !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+    padding: 7px 10px !important;
+    min-height: 36px !important;
+    height: 36px;
+    resize: none !important;
+}
+
+html.qidian-ui-active #send_textarea::placeholder {
+    color: var(--qd-ink-muted) !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. QIDIAN MOBILE APP BOOKSHELF LOBBY (起点读书 App 书架风格!)
+   Warm Crimson-Amber Canopy -> Curved-Up Sheet -> 3:4 Covers + 3-Line Hierarchy
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active .welcomePanel {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* Hide redundant default ST welcome headers so Qidian App canopy & shelfbar shine cleanly */
+html.qidian-ui-active .welcomePanel .welcomeHeaderTitle,
+html.qidian-ui-active .welcomePanel .welcomeHeader {
+    display: none !important;
+}
+
+/* 7A. Warm Vermilion-Amber Top Canopy */
+.qd-app-canopy {
+    display: none;
+}
+
+html.qidian-ui-active .qd-app-canopy {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 22px 34px;
+    background: linear-gradient(155deg, #c73527 0%, #9b221a 56%, #741914 100%);
+    color: #ffffff;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] .qd-app-canopy {
+    background: linear-gradient(155deg, #8f2a1b 0%, #5c1c13 55%, #2b1310 100%);
+}
+
+.qd-canopy-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.qd-canopy-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #ff7048, #eb4b36);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.qd-canopy-pill:hover {
+    filter: brightness(1.06);
+}
+
+.qd-canopy-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.qd-canopy-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.24);
+    color: #ffffff;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qd-canopy-circle:hover {
+    background: rgba(0, 0, 0, 0.42);
+}
+
+/* Spotlight Continue-Reading Banner (Qidian App Sign-in / Featured Strip) */
+.qd-spotlight-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.24);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.qd-spot-cover-wrap {
+    width: 40px;
+    height: 54px;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.qd-spot-cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.qd-spot-tag {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 9px;
+    text-align: center;
+    padding: 1px 0;
+    background: rgba(0, 0, 0, 0.68);
+    color: #ffe2cc;
+}
+
+.qd-spot-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.qd-spot-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qd-spot-sub {
+    font-size: 12px;
+    color: rgba(255, 232, 220, 0.80);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qd-spot-cta {
+    height: 32px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #ff7a5c, #ef3f4b);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(239, 63, 75, 0.36);
+}
+
+.qd-spot-cta:hover {
+    filter: brightness(1.07);
+}
+
+/* 7B. Curved-Up Rounded Bookshelf Sheet */
+.qd-app-shelfbar {
+    display: none;
+}
+
+html.qidian-ui-active .qd-app-shelfbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 22px 10px;
+    margin-top: -18px;
+    border-radius: 20px 20px 0 0;
+    background: var(--qd-card-bg);
+    position: relative;
+    z-index: 2;
+}
+
+.qd-shelf-tabs {
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+}
+
+.qd-shelf-tab {
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--qd-font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--qd-ink-muted);
+}
+
+.qd-shelf-tab:hover {
+    color: var(--qd-ink);
+}
+
+.qd-shelf-tab.is-active {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--qd-ink);
+}
+
+.qd-shelf-utils {
+    display: flex;
+    align-items: center;
+    gap: 0;
+}
+
+.qd-shelf-util {
+    border: none;
+    background: transparent;
+    padding: 2px 10px;
+    cursor: pointer;
+    font-family: var(--qd-font-sans);
+    font-size: 12.5px;
+    color: var(--qd-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+}
+
+.qd-shelf-util + .qd-shelf-util::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 11px;
+    background: var(--qd-border-strong);
+}
+
+.qd-shelf-util:hover,
+.qd-shelf-util.is-active {
+    color: var(--qd-red);
+}
+
+/* 7C. Qidian App Clean Zero-Border Book Rows */
+html.qidian-ui-active .welcomeRecent {
+    padding: 4px 12px 10px;
+    background: var(--qd-card-bg);
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList {
+    gap: 2px !important;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat {
+    padding: 12px 12px !important;
+    border: none !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    gap: 15px !important;
+    align-items: center !important;
+    contain: layout style;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat:hover {
+    background: var(--qd-red-soft) !important;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat.qd-search-hidden {
+    display: none !important;
+}
+
+/* Tall 3:4 Rounded Qidian App Book Cover */
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .avatar {
+    width: 64px !important;
+    height: 86px !important;
+    min-width: 64px !important;
+    border-radius: 6px !important;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    border-radius: 0 !important;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .recentChatInfo {
+    gap: 5px;
+    align-self: center !important;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .chatNameContainer {
+    align-items: center !important;
+    margin-bottom: 0;
+    gap: 8px !important;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .chatNameContainer .chatName {
+    font-family: var(--qd-font-sans);
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--qd-ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat:hover .chatNameContainer .chatName {
+    color: var(--qd-red);
+}
+
+/* Iconic Qidian Mobile App Red Update Dot */
+.qd-red-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef3f4b;
+    flex-shrink: 0;
+}
+
+/* Line 2: Clean Qidian App Sub-meta ("共 30 章 · 2026/12/16 22:11 · 803.44KB") */
+.qd-app-subline {
+    font-size: 12.5px;
+    color: var(--qd-ink-muted);
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Hide raw duplicate date/stats nodes once cleanly unified into .qd-app-subline */
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat[data-qd-formatted="1"] .chatDate,
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat[data-qd-formatted="1"] .chatStats {
+    display: none !important;
+}
+
+/* Line 3: Clean 1-line Latest Chapter Snippet */
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .chatMessageContainer .chatMessage {
+    color: var(--qd-ink-2);
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-line-clamp: 1 !important;
+    line-clamp: 1 !important;
+    opacity: 0.86;
+}
+
+.qd-prefix-muted {
+    color: var(--qd-ink-muted);
+    margin-right: 4px;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .chatActions {
+    opacity: 0.34;
+    gap: 4px;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat:hover .chatActions {
+    opacity: 1;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .chatActions button {
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-muted);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+}
+
+html.qidian-ui-active .welcomeRecent .recentChatList .recentChat .chatActions button:hover {
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+}
+
+/* 7D. Optional Hardcover Book Grid View (封面书格) */
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)) !important;
+    gap: 16px 14px !important;
+    padding: 8px 10px !important;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 10px !important;
+    gap: 8px !important;
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .avatar {
+    display: block !important;
+    flex: none !important;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 3 / 4 !important;
+    min-width: 0 !important;
+    border-radius: 6px !important;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .avatar img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 3 / 4 !important;
+    object-fit: cover !important;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .recentChatInfo {
+    width: 100%;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .chatNameContainer .chatName {
+    font-size: 14px;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .chatMessageContainer,
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .chatActions {
+    display: none !important;
+}
+
+html.qidian-ui-active[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .showMoreChats {
+    grid-column: 1 / -1;
+}
+
+/* Subtle Compact Assistant Notice at Bottom of Bookshelf */
+html.qidian-ui-active #chat .mes[type="assistant_message"] {
+    margin: 6px 22px 0 22px !important;
+    padding: 12px 16px !important;
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 10px !important;
+    font-size: 13px;
+}
+
+html.qidian-ui-active #chat .mes[type="assistant_message"] .avatar {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 8px !important;
+}
+
+/* --------------------------------------------------------------------------
+   8. CHAPTER READER VIEW — 起点中文网正文阅读排版 (#chat .mes)
+   Faithfully modeled after Qidian's airy editorial chapter page + 作家说 inset
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]) {
+    position: relative;
+    margin: 0 0 10px 0 !important;
+    padding: 26px 0 30px 0 !important;
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--qd-border) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: var(--qd-ink) !important;
+    contain: layout style;
+}
+
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]):first-of-type {
+    padding-top: 8px !important;
+}
+
+/* Signature Qidian Top-Right Notched Bookmark Ribbon on Chapters */
+html.qidian-ui-active #chat .mes[is_user="false"][mesid]:not([type="assistant_message"])::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    right: 0;
+    width: 18px;
+    height: 26px;
+    background: var(--qd-ribbon-bg);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+    pointer-events: none;
+}
+
+/* Pure Editorial Novel Column — hide bulky left chat avatar column for authentic qidian.com prose */
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .mesAvatarWrapper {
+    display: none !important;
+}
+
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .mes_block {
+    padding-left: 0 !important;
+    width: 100% !important;
+}
+
+/* Stealth Pure-Text Mode ("纯净摸鱼模式" — also hides mini cover thumbnail in chapter meta) */
+html.qidian-ui-active[data-qd-stealth="on"] .qd-cm-mini-av {
+    display: none !important;
+}
+
+/* User Action / 本章互动 styled like Qidian's soft rounded "作家说" inset card! */
+html.qidian-ui-active #chat .mes[is_user="true"]:not([type="assistant_message"]) {
+    margin: 16px 0 24px 0 !important;
+    padding: 15px 20px !important;
+    background: var(--qd-note-bg) !important;
+    border: none !important;
+    border-radius: 10px !important;
+}
+
+/* Authentic Qidian Chapter Title Header */
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .ch_name {
+    align-items: center;
+    padding-bottom: 0;
+    margin-bottom: 8px;
+    padding-right: 28px;
+    border-bottom: none;
+}
+
+html.qidian-ui-active #chat .mes[is_user="true"] .ch_name {
+    padding-bottom: 8px;
+    padding-right: 0;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--qd-border);
+}
+
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .name_text {
+    font-family: var(--qd-font-sans);
+    font-size: 23px;
+    font-weight: 700;
+    color: var(--qd-ink);
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+}
+
+html.qidian-ui-active #chat .mes[is_user="false"][mesid] .name_text[data-qd-ch]::before {
+    content: "第" attr(data-qd-ch) "章  ";
+    color: var(--qd-ink);
+}
+
+html.qidian-ui-active #chat .mes[is_user="false"][mesid] .name_text[data-qd-ch]::after {
+    content: attr(data-qd-ch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--qd-ink-muted);
+    border: 1px solid var(--qd-border-strong);
+    border-radius: 4px;
+    padding: 0 5px;
+    margin-left: 10px;
+    height: 18px;
+    vertical-align: 4px;
+}
+
+/* Hide raw timestamp in AI chapter header (elegantly rendered inside .qd-chapter-meta below) */
+html.qidian-ui-active #chat .mes[is_user="false"][mesid]:not([type="assistant_message"]) .timestamp {
+    display: none !important;
+}
+
+/* Authentic Qidian Chapter Meta Strip (📖 书名 · 📝 字数 · 🕒 更新时间) */
+.qd-chapter-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    font-family: var(--qd-font-sans);
+    font-size: 12.5px;
+    color: var(--qd-ink-muted);
+    line-height: 1.4;
+}
+
+.qd-cm-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.qd-cm-item i {
+    font-size: 12px;
+    opacity: 0.78;
+}
+
+.qd-cm-mini-av {
+    width: 16px;
+    height: 20px;
+    border-radius: 2px;
+    object-fit: cover;
+    border: 1px solid var(--qd-border-strong);
+    display: inline-block;
+}
+
+/* Qidian "作家说 / 本章互动" Speaker Tag on User Inset Card */
+html.qidian-ui-active #chat .mes[is_user="true"] .name_text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--qd-author-blue);
+}
+
+html.qidian-ui-active #chat .mes[is_user="true"] .name_text::before {
+    content: "";
+    margin: 0;
+}
+
+html.qidian-ui-active #chat .mes[is_user="true"] .name_text::after {
+    content: " · 本章互动";
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--qd-ink-muted);
+}
+
+html.qidian-ui-active #chat .mes[is_user="true"] .timestamp {
+    font-size: 11.5px;
+    color: var(--qd-ink-muted);
+    margin-left: 8px;
+}
+
+html.qidian-ui-active #chat .mes .mes_buttons {
+    opacity: 0.22;
+    gap: 8px;
+    margin-right: 12px;
+}
+html.qidian-ui-active #chat .mes[is_user="true"] .mes_buttons {
+    margin-right: 0;
+}
+html.qidian-ui-active #chat .mes:hover .mes_buttons,
+html.qidian-ui-active #chat .mes.last_mes .mes_buttons {
+    opacity: 1;
+}
+html.qidian-ui-active #chat .mes .mes_button {
+    color: var(--qd-ink-muted);
+}
+html.qidian-ui-active #chat .mes .mes_button:hover {
+    color: var(--qd-red);
+}
+
+/* Authentic Qidian Body Prose (18px, 1.92 line-height, 2em indent, airy paragraph spacing) */
+html.qidian-ui-active #chat .mes:not([type="assistant_message"]) .mes_text {
+    font-family: var(--qd-font-prose) !important;
+    font-size: var(--qd-prose-size) !important;
+    line-height: 1.92 !important;
+    font-weight: 400 !important;
+    color: var(--qd-ink) !important;
+    padding: 0 !important;
+    letter-spacing: 0.015em;
+}
+
+html.qidian-ui-active #chat .mes[is_user="false"]:not([type="assistant_message"]) .mes_text p {
+    text-indent: var(--qd-indent);
+    margin: 0 0 1.12em 0;
+}
+
+html.qidian-ui-active #chat .mes[is_user="true"] .mes_text {
+    font-size: calc(var(--qd-prose-size) - 2.5px) !important;
+    line-height: 1.75 !important;
+    color: var(--qd-ink-2) !important;
+}
+
+html.qidian-ui-active #chat .mes[is_user="true"] .mes_text p {
+    text-indent: 0;
+    margin: 0 0 0.55em 0;
+}
+
+html.qidian-ui-active #chat .mes .mes_text p:last-child {
+    margin-bottom: 0;
+}
+
+html.qidian-ui-active #chat .mes .mes_text q {
+    color: var(--qd-quote);
+}
+
+html.qidian-ui-active #chat .mes .mes_text em,
+html.qidian-ui-active #chat .mes .mes_text i {
+    color: var(--qd-em);
+}
+
+html.qidian-ui-active #chat .mes .mes_text blockquote {
+    margin: 14px 0;
+    padding: 12px 18px;
+    border-left: 3px solid var(--qd-red) !important;
+    background: var(--qd-note-bg);
+    border-radius: 0 8px 8px 0;
+    color: var(--qd-ink-2);
+    text-indent: 0;
+}
+
+html.qidian-ui-active #chat .mes .mes_text blockquote p {
+    text-indent: 0 !important;
+}
+
+html.qidian-ui-active #chat .mes .mes_text pre {
+    background: var(--qd-code-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 8px !important;
+    padding: 12px 14px !important;
+    text-indent: 0;
+    overflow-x: auto;
+}
+
+/* Reasoning Block styled like Qidian "作家说" soft rounded card */
+html.qidian-ui-active .mes_reasoning_details {
+    margin: 0 0 20px !important;
+    border: none !important;
+    border-radius: 10px !important;
+    background: var(--qd-note-bg) !important;
+}
+
+html.qidian-ui-active .mes_reasoning_details .mes_reasoning_summary {
+    padding: 9px 16px !important;
+    font-size: 12.5px;
+    color: var(--qd-author-blue);
+    font-weight: 500;
+}
+
+html.qidian-ui-active .mes_reasoning_details .mes_reasoning {
+    padding: 10px 16px 14px !important;
+    border-top: 1px solid var(--qd-border);
+    font-size: 13.5px !important;
+    line-height: 1.75 !important;
+    color: var(--qd-ink-2) !important;
+}
+
+/* Authentic Qidian Bottom Chapter Navigation Pill Bar (返回书架 | 目录 | 续写一章) */
+#qd-chapter-footer {
+    width: 100%;
+    align-self: stretch;
+    margin: 26px 0 8px 0;
+    display: flex;
+    justify-content: center;
+}
+
+.qd-cf-pill {
+    width: 100%;
+    height: 48px;
+    border-radius: 999px;
+    background: var(--qd-note-bg);
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    align-items: center;
+    overflow: hidden;
+}
+
+.qd-cf-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--qd-border-strong);
+}
+
+.qd-cf-btn {
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--qd-ink);
+    font-family: var(--qd-font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.qd-cf-btn:hover {
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+}
+
+/* --------------------------------------------------------------------------
+   9. NATIVE DRAWERS, POPUPS & CONTROLS (Crisp Qidian Paper Aesthetics)
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active .drawer-content {
+    background: var(--qd-popover-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.14) !important;
+    padding: 14px 16px !important;
+}
+
+html.qidian-ui-active .drawer-content:not(.fillLeft):not(.fillRight) {
+    position: fixed !important;
+    top: calc(var(--qd-header-h) + var(--qd-nav-h) + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: min(920px, calc(100dvw - 24px)) !important;
+    max-width: calc(100dvw - 24px) !important;
+    max-height: calc(100dvh - var(--qd-header-h) - var(--qd-nav-h) - 20px) !important;
+    z-index: 3010 !important;
+}
+
+html.qidian-ui-active #left-nav-panel.drawer-content.fillLeft,
+html.qidian-ui-active .drawer-content.fillLeft {
+    position: fixed !important;
+    top: calc(var(--qd-header-h) + 8px) !important;
+    left: 12px !important;
+    right: auto !important;
+    min-width: 0 !important;
+    width: min(400px, calc(100dvw - 24px)) !important;
+    max-width: calc(100dvw - 24px) !important;
+    max-height: calc(100dvh - var(--qd-header-h) - 18px) !important;
+    z-index: 3010 !important;
+}
+
+html.qidian-ui-active #right-nav-panel.drawer-content.fillRight,
+html.qidian-ui-active .drawer-content.fillRight {
+    position: fixed !important;
+    top: calc(var(--qd-header-h) + 8px) !important;
+    right: 12px !important;
+    left: auto !important;
+    min-width: 0 !important;
+    width: min(420px, calc(100dvw - 24px)) !important;
+    max-width: calc(100dvw - 24px) !important;
+    max-height: calc(100dvh - var(--qd-header-h) - 18px) !important;
+    z-index: 3010 !important;
+}
+
+html.qidian-ui-active #left-nav-panel.fillLeft.openDrawer,
+html.qidian-ui-active #right-nav-panel.fillRight.openDrawer {
+    height: calc(100dvh - var(--qd-header-h) - 18px) !important;
+}
+
+/* --------------------------------------------------------------------------
+   9B. QIDIAN APP CHARACTER BOOKSHELF DRAWER (#right-nav-panel)
+   Transforms the full Character Library into crisp 3:4 hardcover book rows!
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active #right-nav-panel {
+    border-radius: 14px !important;
+    padding: 12px 14px !important;
+}
+
+html.qidian-ui-active #rm_button_bar {
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+html.qidian-ui-active #character_search_bar {
+    border-radius: 999px !important;
+    padding: 6px 14px !important;
+    font-size: 13px !important;
+}
+
+html.qidian-ui-active #rm_print_characters_block {
+    gap: 4px;
+    padding-top: 4px;
+}
+
+html.qidian-ui-active #rm_print_characters_block .character_select,
+html.qidian-ui-active #rm_print_characters_block .group_select {
+    padding: 9px 10px !important;
+    border-radius: 10px !important;
+    border: none !important;
+    background: transparent !important;
+    align-items: center !important;
+    gap: 12px !important;
+    contain: layout style;
+}
+
+html.qidian-ui-active #rm_print_characters_block .character_select:hover,
+html.qidian-ui-active #rm_print_characters_block .group_select:hover {
+    background: var(--qd-red-soft) !important;
+}
+
+/* Tall 3:4 Hardcover Book Covers for ALL Characters in Bookshelf Drawer! */
+html.qidian-ui-active #rm_print_characters_block .character_select .avatar,
+html.qidian-ui-active #rm_print_characters_block .group_select .avatar {
+    width: 48px !important;
+    height: 64px !important;
+    min-width: 48px !important;
+    border-radius: 5px !important;
+    overflow: hidden !important;
+    border: 1px solid rgba(0, 0, 0, 0.14) !important;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.20) !important;
+}
+
+html.qidian-ui-active #rm_print_characters_block .character_select .avatar img,
+html.qidian-ui-active #rm_print_characters_block .group_select .avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+}
+
+html.qidian-ui-active #rm_print_characters_block .character_select .ch_name,
+html.qidian-ui-active #rm_print_characters_block .group_select .ch_name {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active #rm_print_characters_block .character_select:hover .ch_name {
+    color: var(--qd-red) !important;
+}
+
+/* Qidian Red Dot next to Favorited Books */
+html.qidian-ui-active #rm_print_characters_block .character_select.is_fav .ch_name::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ef3f4b;
+    margin-left: 7px;
+    vertical-align: 2px;
+}
+
+html.qidian-ui-active #rm_print_characters_block .character_select .ch_description,
+html.qidian-ui-active #rm_print_characters_block .character_select .ch_additional_info {
+    font-size: 12px !important;
+    color: var(--qd-ink-muted) !important;
+}
+
+html.qidian-ui-active .standoutHeader {
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 4px !important;
+    padding: 6px 10px !important;
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active .menu_button {
+    filter: none !important;
+    background: var(--qd-tile-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 4px !important;
+    padding: 5px 10px;
+}
+
+html.qidian-ui-active .menu_button:not(.disabled):not([disabled]):hover,
+html.qidian-ui-active .menu_button:not(.disabled):not([disabled]).active {
+    background: var(--qd-red-soft) !important;
+    border-color: var(--qd-red) !important;
+    color: var(--qd-red) !important;
+}
+
+html.qidian-ui-active .menu_button.menu_button_default {
+    background: var(--qd-red-bright) !important;
+    border-color: var(--qd-red-bright) !important;
+    color: #ffffff !important;
+}
+
+html.qidian-ui-active .text_pole,
+html.qidian-ui-active textarea:not(#send_textarea),
+html.qidian-ui-active select,
+html.qidian-ui-active input[type="text"],
+html.qidian-ui-active input[type="search"],
+html.qidian-ui-active input[type="number"],
+html.qidian-ui-active input[type="password"] {
+    background-color: var(--qd-input-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 4px !important;
+    padding: 6px 10px;
+}
+
+html.qidian-ui-active select option {
+    background-color: var(--qd-popover-bg);
+    color: var(--qd-ink);
+}
+
+html.qidian-ui-active input[type="range"] {
+    accent-color: var(--qd-red);
+}
+
+html.qidian-ui-active input[type="checkbox"]:not(:checked) {
+    background-color: var(--qd-input-bg) !important;
+    border: 1.5px solid var(--qd-border-strong) !important;
+}
+
+html.qidian-ui-active input[type="checkbox"]:checked {
+    background-color: var(--qd-red) !important;
+    border-color: var(--qd-red) !important;
+}
+
+html.qidian-ui-active #options,
+html.qidian-ui-active #extensionsMenu,
+html.qidian-ui-active .popup,
+html.qidian-ui-active #dialogue_popup,
+html.qidian-ui-active #character_popup {
+    background: var(--qd-popover-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16) !important;
+}
+
+html.qidian-ui-active .options-content a,
+html.qidian-ui-active #extensionsMenu > .extension_container > div,
+html.qidian-ui-active #extensionsMenu > div:not(.extension_container) {
+    color: var(--qd-ink) !important;
+    opacity: 0.9 !important;
+    padding: 7px 10px !important;
+    border-radius: 4px !important;
+}
+
+html.qidian-ui-active .options-content a:hover,
+html.qidian-ui-active #extensionsMenu > .extension_container > div:hover,
+html.qidian-ui-active #extensionsMenu > div:not(.extension_container):hover {
+    opacity: 1 !important;
+    background: var(--qd-red-soft) !important;
+    color: var(--qd-red) !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. AUTHENTIC QIDIAN READER SETTINGS POPOVER (#qidian-settings-panel)
+   -------------------------------------------------------------------------- */
+#qidian-settings-panel {
+    position: fixed;
+    top: calc(var(--qd-header-h, 52px) + 14px);
+    right: max(18px, calc((100dvw - var(--qd-sheet-w, 900px)) / 2 + 2px));
+    width: 390px;
+    max-width: calc(100dvw - 24px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    z-index: 9520;
+    background: var(--qd-popover-bg, #fcfaf5);
+    color: var(--qd-ink, #262626);
+    border: 1px solid var(--qd-border-strong, #d4cdc0);
+    border-radius: 8px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.18);
+    padding: 18px 20px;
+    font-family: var(--qd-font-sans, "Microsoft YaHei UI", sans-serif);
+    font-size: 13px;
+    display: none;
+}
+
+#qidian-settings-panel.is-open {
+    display: block;
+}
+
+.qd-set-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--qd-border, #e2ddd2);
+}
+
+.qd-set-title {
+    font-size: 16px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.qd-set-title span.qd-tag-red {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: var(--qd-red);
+    color: #fff;
+}
+
+.qd-set-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid var(--qd-border);
+    background: transparent;
+    color: var(--qd-ink-2);
+    cursor: pointer;
+}
+.qd-set-close:hover {
+    color: var(--qd-red);
+    border-color: var(--qd-red);
+}
+
+.qd-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.qd-row-label {
+    font-size: 13px;
+    color: var(--qd-ink-2);
+    width: 68px;
+    flex-shrink: 0;
+}
+
+.qd-row-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* 4 Classic Qidian Circular Paper Swatches */
+.qd-paper-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--qd-border-strong);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    position: relative;
+}
+
+.qd-paper-circle.is-active {
+    border-color: var(--qd-red);
+    box-shadow: 0 0 0 2px var(--qd-red-soft);
+}
+
+.qd-paper-circle.is-active::after {
+    content: "✓";
+    font-weight: 700;
+    color: var(--qd-red);
+}
+
+.qd-opt-btn {
+    flex: 1;
+    height: 32px;
+    border-radius: 4px;
+    border: 1px solid var(--qd-border-strong);
+    background: var(--qd-sheet-bg);
+    color: var(--qd-ink);
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+
+.qd-opt-btn:hover {
+    border-color: var(--qd-red);
+    color: var(--qd-red);
+}
+
+.qd-opt-btn.is-active {
+    border-color: var(--qd-red);
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+    font-weight: 700;
+}
+
+.qd-stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--qd-border-strong);
+    border-radius: 4px;
+    overflow: hidden;
+    flex: 1;
+    background: var(--qd-sheet-bg);
+}
+
+.qd-stepper button {
+    width: 44px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    color: var(--qd-ink);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.qd-stepper button:hover {
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+}
+
+.qd-stepper span {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--qd-ink);
+    border-left: 1px solid var(--qd-border);
+    border-right: 1px solid var(--qd-border);
+    line-height: 32px;
+}
+
+.qd-check-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--qd-sheet-bg);
+    border: 1px solid var(--qd-border);
+    margin-bottom: 14px;
+}
+
+.qd-check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--qd-ink);
+    cursor: pointer;
+}
+
+.qd-set-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--qd-border);
+}
+
+/* --------------------------------------------------------------------------
+   10B. EMBEDDED FRONTEND SHELF INSIDE SILYTAVERN #Backgrounds DRAWER
+   Unscoped so users can switch into/out of Qidian UI from #Backgrounds in ANY mode!
+   -------------------------------------------------------------------------- */
+html.qidian-ui-active .bg_example .BGSampleTitle {
+    color: #ffffff !important;
+}
+
+#qd-bg-frontend-shelf {
+    margin: 2px 2px 12px 2px;
+    padding: 10px 12px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--qd-border-strong, var(--SmartThemeBorderColor, rgba(160, 160, 175, 0.28)));
+    background: var(--qd-sheet-bg, var(--SmartThemeChatTintColor, rgba(24, 24, 28, 0.82)));
+}
+
+.qd-bgfs-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+}
+
+.qd-bgfs-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--qd-ink, var(--SmartThemeBodyColor, #eee));
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qd-bgfs-title-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #ed4259;
+    color: #fff;
+}
+
+.qd-bgfs-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--qd-ink-2, var(--SmartThemeBodyColor, #ccc));
+}
+
+.qd-bgfs-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.qd-bgfs-alpha {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qd-bgfs-alpha input[type="range"] {
+    width: 78px;
+    margin: 0;
+}
+
+.qd-bgfs-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.qd-bgfs-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    background: transparent;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+}
+
+.qd-bgfs-card:hover {
+    border-color: rgba(237, 66, 89, 0.6);
+}
+
+.qd-bgfs-card.is-active {
+    border-color: #ed4259;
+    box-shadow: 0 0 0 2px rgba(237, 66, 89, 0.22);
+}
+
+.qd-bgfs-preview {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.qd-bgfs-preview-top {
+    height: 28%;
+    width: 100%;
+}
+
+.qd-bgfs-preview-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 5px 8px;
+}
+
+.qd-bgfs-line {
+    height: 3px;
+    border-radius: 2px;
+    opacity: 0.42;
+}
+
+.qd-bgfs-check {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #ed4259;
+    color: #fff;
+    font-size: 10px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.qd-bgfs-card.is-active .qd-bgfs-check {
+    display: inline-flex;
+}
+
+.qd-bgfs-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    padding: 4px 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background: var(--qd-card-bg, rgba(20, 20, 24, 0.85));
+    color: var(--qd-ink, #eee);
+}
+
+@media screen and (max-width: 820px) {
+    .qd-bgfs-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Desktop hidden mobile-only elements */
+.qd-mobile-icon-btn,
+.qd-mob-hot-pill,
+#qidian-mobile-tabbar,
+.qd-canopy-search-row,
+.qd-mob-inline-footer,
+#qd-mob-flyleaf,
+.qd-mob-end-wrap,
+#qd-mob-reader-status {
+    display: none;
+}
+
+/* --------------------------------------------------------------------------
+   10C. SUBTLE BOTTOM VIEW-MODE SWITCHER (电脑版 / 手机版)
+   Quiet, understated editorial footer pill — unobtrusive yet 1-click reachable
+   -------------------------------------------------------------------------- */
+#qidian-view-switcher {
+    display: none;
+}
+
+html.qidian-ui-active #qidian-view-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    position: fixed;
+    left: 50%;
+    bottom: 6px;
+    transform: translateX(-50%);
+    height: 24px;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--qd-card-bg);
+    border: 1px solid var(--qd-border);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    z-index: 3025;
+    opacity: 0.62;
+    transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+
+html.qidian-ui-active #qidian-view-switcher:hover {
+    opacity: 1;
+    border-color: var(--qd-border-strong);
+}
+
+.qd-vs-btn {
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-muted);
+    font-family: var(--qd-font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    height: 18px;
+    padding: 0 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.qd-vs-btn i {
+    font-size: 10px;
+    opacity: 0.85;
+}
+
+.qd-vs-btn:hover {
+    color: var(--qd-ink);
+}
+
+.qd-vs-btn.is-active {
+    background: var(--qd-red-soft);
+    color: var(--qd-red);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE ADAPTATION (<= 960px Tablet / Split & Qidian Mobile Edition)
+   -------------------------------------------------------------------------- */
+@media screen and (max-width: 960px) {
+    html.qidian-ui-active:not(.qd-mobile-layout) #top-settings-holder .drawer-icon[data-qd-label]::after {
+        display: none;
+    }
+
+    html.qidian-ui-active:not(.qd-mobile-layout) #qidian-side-dock {
+        right: 8px;
+        gap: 6px;
+    }
+
+    html.qidian-ui-active:not(.qd-mobile-layout) .qd-dock-tile {
+        width: 48px;
+        height: 48px;
+        font-size: 10.5px;
+    }
+
+    html.qidian-ui-active:not(.qd-mobile-layout) body:not(.movingUI):not(.waifuMode) #sheld {
+        width: calc(100dvw - 74px) !important;
+        left: 10px !important;
+        right: auto !important;
+        margin: 0 !important;
+    }
+
+    html.qidian-ui-active:not(.qd-mobile-layout) #chat {
+        padding: 18px 20px 24px !important;
+    }
+
+    html.qidian-ui-active:not(.qd-mobile-layout) .qd-api-badge {
+        display: none;
+    }
+}
+
+/* ---- DEDICATED MOBILE EDITION (Auto on <= 680px OR Manual "手机版" on PC!) ---- */
+html.qidian-ui-active.qd-mobile-layout {
+    --qd-mob-w: 100dvw;
+    --qd-mob-top: 0px;
+    --qd-mob-bottom: 0px;
+    --qd-mob-radius: 0px;
+    --qd-mob-header-h: 46px;
+    --qd-mob-nav-h: 42px;
+    --qd-mob-tabbar-h: calc(54px + env(safe-area-inset-bottom, 0px));
+}
+
+/* On desktop / tablet screens (> 680px), frame forced "手机版" in a sleek centered 420px phone card */
+@media screen and (min-width: 681px) {
+    html.qidian-ui-active.qd-mobile-layout {
+        --qd-mob-w: min(420px, calc(100dvw - 24px));
+        --qd-mob-top: 10px;
+        --qd-mob-bottom: 38px;
+        --qd-mob-radius: 18px;
+        --qd-mob-tabbar-h: 54px;
+    }
+}
+
+/* On real mobile phones (<= 680px), hide fixed switcher in mobile mode & show quiet bookshelf footer link */
+@media screen and (max-width: 680px) {
+    html.qidian-ui-active.qd-mobile-layout #qidian-view-switcher {
+        display: none !important;
+    }
+
+    html.qidian-ui-active.qd-mobile-layout .qd-mob-inline-footer {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 12px 12px 4px;
+        font-size: 11.5px;
+        color: var(--qd-ink-muted);
+        opacity: 0.78;
+    }
+
+    .qd-mob-footer-link {
+        border: none;
+        background: transparent;
+        color: var(--qd-ink-2);
+        font-family: var(--qd-font-sans);
+        font-size: 11.5px;
+        padding: 2px 6px;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+
+    .qd-mob-footer-link:hover {
+        color: var(--qd-red);
+    }
+}
+
+/* Smooth native vertical touch scrolling */
+html.qidian-ui-active.qd-mobile-layout #chat,
+html.qidian-ui-active.qd-mobile-layout .drawer-content,
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel,
+html.qidian-ui-active.qd-mobile-layout #bg_tabs .bg_tab_panel {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Hide desktop right floating dock & desktop text labels in mobile mode */
+html.qidian-ui-active.qd-mobile-layout #qidian-side-dock,
+html.qidian-ui-active.qd-mobile-layout #top-settings-holder .drawer-icon[data-qd-label]::after {
+    display: none !important;
+}
+
+/* --- A. MOBILE LOBBY: Edge-to-Edge Qidian App Bookshelf + Bottom Tab Bar --- */
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #qidian-header {
+    display: none !important;
+}
+
+/* Fold ST 9-icon toolbar until user taps "工具" in bottom tab bar */
+html.qidian-ui-active.qd-mobile-layout:not(.qd-mobile-tools-open) #top-bar {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not(.qd-mobile-tools-open) #top-settings-holder {
+    height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    pointer-events: none;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not(.qd-mobile-tools-open) #top-settings-holder > .drawer > .drawer-toggle {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not(.qd-mobile-tools-open) #top-settings-holder .drawer-content {
+    pointer-events: auto;
+}
+
+/* Expanded ST 9-icon toolbar in mobile layout */
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open:not(.qd-in-chat) #top-bar,
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open:not(.qd-in-chat) #top-settings-holder {
+    top: var(--qd-mob-top) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    height: var(--qd-mob-nav-h) !important;
+    display: flex !important;
+    width: var(--qd-mob-w) !important;
+    border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0 !important;
+    padding: 0 2px !important;
+    pointer-events: auto;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open.qd-in-chat #top-bar,
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open.qd-in-chat #top-settings-holder {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-header-h)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    height: var(--qd-mob-nav-h) !important;
+    display: flex !important;
+    width: var(--qd-mob-w) !important;
+    padding: 0 2px !important;
+    pointer-events: auto;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open #top-settings-holder > .drawer > .drawer-toggle {
+    display: flex !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #top-settings-holder .drawer-icon {
+    padding: 0 2px !important;
+    font-size: 15px !important;
+}
+
+/* #sheld in Mobile Lobby */
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) body:not(.movingUI):not(.waifuMode) #sheld {
+    top: var(--qd-mob-top) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: var(--qd-mob-w) !important;
+    max-width: var(--qd-mob-w) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open:not(.qd-in-chat) body:not(.movingUI):not(.waifuMode) #sheld {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-nav-h)) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-nav-h) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-nav-h) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #chat {
+    border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 0 18px 0 !important;
+}
+
+/* Lobby hides empty bottom composer so real Qidian App Bottom Tab Bar shines */
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #form_sheld {
+    display: none !important;
+}
+
+/* Mobile Lobby Canopy & Inline Search */
+html.qidian-ui-active.qd-mobile-layout .qd-app-canopy {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 28px;
+    gap: 10px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-canopy-pill {
+    height: 28px;
+    padding: 0 12px;
+    font-size: 12.5px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-canopy-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-canopy-search-row.is-open {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-canopy-search-row input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    color: #ffffff !important;
+    font-size: 16px !important;
+    padding: 3px 0 !important;
+    box-shadow: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-canopy-search-row input::placeholder {
+    color: rgba(255, 232, 220, 0.72) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-canopy-search-row button {
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-spotlight-bar {
+    padding: 8px 10px;
+    gap: 10px;
+    border-radius: 10px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-spot-cover-wrap {
+    width: 36px;
+    height: 48px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-spot-title {
+    font-size: 13.5px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-spot-sub {
+    font-size: 11px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-spot-cta {
+    height: 28px;
+    padding: 0 13px;
+    font-size: 12px;
+}
+
+/* Mobile Curved-Up Shelf Header: crisp single-row, zero wrap on 360px+ */
+html.qidian-ui-active.qd-mobile-layout .qd-app-shelfbar {
+    padding: 13px 14px 8px;
+    gap: 6px;
+    margin-top: -16px;
+    border-radius: 18px 18px 0 0;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-shelf-tabs {
+    gap: 11px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-shelf-tab {
+    font-size: 13.5px;
+    white-space: nowrap;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-shelf-tab.is-active {
+    font-size: 17px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-shelf-util {
+    font-size: 11.5px;
+    padding: 2px 6px;
+    white-space: nowrap;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qd-util-view i {
+    display: none;
+}
+
+/* Mobile Bookshelf List View */
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent {
+    padding: 2px 8px 10px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent .recentChatList .recentChat {
+    padding: 10px 8px !important;
+    gap: 12px !important;
+    border-radius: 10px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not([data-qd-shelf-view="grid"]) .welcomeRecent .recentChatList .recentChat .avatar {
+    width: 56px !important;
+    height: 75px !important;
+    min-width: 56px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent .recentChatList .recentChat .recentChatInfo {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent .recentChatList .recentChat .chatNameContainer {
+    min-width: 0 !important;
+    width: 100% !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not([data-qd-shelf-view="grid"]) .welcomeRecent .recentChatList .recentChat .chatNameContainer .chatName {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 15px;
+}
+
+html.qidian-ui-active.qd-mobile-layout:not([data-qd-shelf-view="grid"]) .welcomeRecent .recentChatList .recentChat .chatNameContainer .chatName .qd-red-dot {
+    margin-left: 5px;
+    vertical-align: 2px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-app-subline {
+    font-size: 11.5px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent .recentChatList .recentChat .chatMessageContainer .chatMessage {
+    font-size: 12.5px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent .recentChatList .recentChat .chatActions {
+    opacity: 0.42;
+    gap: 1px;
+    flex-shrink: 0;
+}
+
+html.qidian-ui-active.qd-mobile-layout .welcomeRecent .recentChatList .recentChat .chatActions button {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+}
+
+/* Mobile Bookshelf Grid View: authentic 3-column Qidian App hardcover covers */
+html.qidian-ui-active.qd-mobile-layout[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 14px 10px !important;
+    padding: 6px 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout[data-qd-shelf-view="grid"] .welcomeRecent .recentChatList .recentChat .chatNameContainer .chatName {
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+html.qidian-ui-active.qd-mobile-layout[data-qd-shelf-view="grid"] .qd-app-subline {
+    font-size: 10.5px;
+}
+
+html.qidian-ui-active.qd-mobile-layout #chat .mes[type="assistant_message"] {
+    margin: 4px 12px 0 12px !important;
+    padding: 10px 12px !important;
+    font-size: 12px;
+}
+
+/* Authentic Qidian Mobile App Bottom Tab Bar */
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #qidian-mobile-tabbar {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-around;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--qd-mob-bottom);
+    width: var(--qd-mob-w);
+    margin: 0 auto;
+    height: var(--qd-mob-tabbar-h);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--qd-card-bg);
+    border-top: 1px solid var(--qd-border);
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+    z-index: 3020;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-mtab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 0;
+    font-family: var(--qd-font-sans);
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-mtab i {
+    font-size: 17px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-mtab.is-active {
+    color: var(--qd-red-bright);
+    font-weight: 700;
+}
+
+/* --- B. MOBILE CHAPTER READER: Authentic 起点读书 App Immersive Reader --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat {
+    --qd-mob-header-h: 40px;
+    --qd-mob-card-bg: rgba(128, 114, 90, 0.085);
+    --qd-mob-inset-bg: rgba(128, 114, 90, 0.095);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat[data-qd-paper="green"] {
+    --qd-mob-card-bg: rgba(58, 86, 48, 0.095);
+    --qd-mob-inset-bg: rgba(58, 86, 48, 0.105);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat[data-qd-paper="white"] {
+    --qd-mob-card-bg: #f4f4f6;
+    --qd-mob-inset-bg: #ebebef;
+}
+
+/* True Qidian App OLED Charcoal Night Mode (matches real Qidian Mobile App!) */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat[data-qd-paper="night"] {
+    --qd-sheet-bg: #141416;
+    --qd-input-bg: #141416;
+    --qd-mob-card-bg: #202023;
+    --qd-mob-inset-bg: #161618;
+    --qd-ink: #b2afa7;
+    --qd-ink-2: #8a8780;
+    --qd-ink-muted: #66635e;
+    --qd-border: rgba(255, 255, 255, 0.065);
+    --qd-border-strong: rgba(255, 255, 255, 0.12);
+}
+
+/* Whisper-quiet seamless top strip: `< 书名` on left, `目录 X章` + subtle icons on right */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qidian-header {
+    display: flex !important;
+    top: var(--qd-mob-top) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: var(--qd-mob-w) !important;
+    height: var(--qd-mob-header-h) !important;
+    padding: 0 14px !important;
+    background: var(--qd-sheet-bg) !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    z-index: 3015 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-header-inner {
+    gap: 6px;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-brand,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-head-bookshelf,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-api-badge,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-all,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-breadcrumb-sep {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-header-center {
+    justify-content: flex-start;
+    overflow: hidden;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-breadcrumb {
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    gap: 2px;
+}
+
+/* Minimal `<` back button flush left like Qidian App `< 第1章 ...` */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-home {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    padding: 4px 5px 4px 0;
+    font-size: 16px;
+    color: var(--qd-ink-muted);
+    flex-shrink: 0;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-home i,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-home span {
+    display: none;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-home::before {
+    content: "‹";
+    font-size: 20px;
+    line-height: 1;
+    font-weight: 400;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-book {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    justify-content: flex-start;
+    padding: 4px 2px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--qd-ink-muted);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-bc-book i {
+    display: none;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-header-actions {
+    gap: 4px;
+}
+
+/* Quiet top-right `目录 X章` badge matching Qidian App `起点热评 36` */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-mob-hot-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: none;
+    background: var(--qd-mob-card-bg);
+    color: var(--qd-ink-muted);
+    font-family: var(--qd-font-sans);
+    font-size: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-mob-hot-pill:hover {
+    color: var(--qd-ink);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-mobile-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-mobile-icon-btn.is-active {
+    color: var(--qd-red-bright);
+    background: var(--qd-red-soft);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-head-settings {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent !important;
+    color: var(--qd-ink-muted) !important;
+    justify-content: center;
+    font-size: 13px;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-head-settings:hover {
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-head-settings .qd-cta-label {
+    display: none;
+}
+
+/* Reader #sheld & Seamless Paper #chat in Mobile Layout */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat body:not(.movingUI):not(.waifuMode) #sheld {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-header-h)) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: var(--qd-mob-w) !important;
+    max-width: var(--qd-mob-w) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-bottom)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-bottom)) !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    gap: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mobile-tools-open body:not(.movingUI):not(.waifuMode) #sheld {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-header-h) + var(--qd-mob-nav-h)) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-nav-h) - var(--qd-mob-bottom)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-nav-h) - var(--qd-mob-bottom)) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat {
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 8px 20px 24px !important;
+}
+
+/* --- B1. Qidian App Full-Page Book Flyleaf Cover (#qd-mob-flyleaf) --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-mob-flyleaf {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 100%;
+    align-self: stretch;
+    min-height: 100%;
+    margin: 0 0 36px 0;
+    box-sizing: border-box;
+}
+
+.qd-fly-frame {
+    position: relative;
+    flex: 1 1 auto;
+    border: 1px solid var(--qd-border);
+    padding: 52px 26px 30px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.qd-fly-frame::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid var(--qd-border);
+    opacity: 0.65;
+    pointer-events: none;
+}
+
+.qd-fly-cover {
+    width: 122px;
+    height: 164px;
+    border-radius: 3px;
+    overflow: hidden;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    border: 1px solid var(--qd-border-strong);
+    flex-shrink: 0;
+}
+
+.qd-fly-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.qd-fly-title {
+    margin: 22px 0 0 0 !important;
+    font-family: var(--qd-font-sans);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--qd-ink);
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+}
+
+.qd-fly-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 26px;
+    padding: 4px 0 26px;
+}
+
+.qd-fly-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.qd-fly-stat strong {
+    font-size: 16.5px;
+    font-weight: 400;
+    color: var(--qd-ink);
+    letter-spacing: 0.01em;
+}
+
+.qd-fly-stat span {
+    font-size: 11px;
+    color: var(--qd-ink-muted);
+}
+
+.qd-fly-quote {
+    width: 100%;
+    padding: 22px 8px 20px;
+    border-top: 1px dashed var(--qd-border-strong);
+    border-bottom: 1px dashed var(--qd-border-strong);
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--qd-ink-2);
+}
+
+.qd-fly-quote p {
+    margin: 0 0 12px 0;
+}
+
+.qd-fly-author {
+    text-align: right;
+    font-size: 13px;
+    color: var(--qd-ink-2);
+}
+
+.qd-fly-colophon {
+    margin-top: auto;
+    padding-top: 44px;
+    font-size: 11px;
+    line-height: 1.9;
+    color: var(--qd-ink-muted);
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    cursor: pointer;
+}
+
+.qd-fly-colophon-sub {
+    font-size: 10.5px;
+    opacity: 0.85;
+}
+
+/* --- B2. Mobile App Chapter Prose (Bold Title + Airy 19.5px Reading Rhythm) --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes:not([type="assistant_message"]) {
+    margin-bottom: 8px !important;
+    padding: 18px 0 22px 0 !important;
+}
+
+/* Hide desktop-only bookmark ribbon & chapter meta strip on Mobile App Reader */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"][mesid]:not([type="assistant_message"])::after,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-chapter-meta {
+    display: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes:not([type="assistant_message"]) .mes_block {
+    padding-left: 0 !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]) .ch_name {
+    padding-right: 0;
+    margin-bottom: 18px;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]) .name_text {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.38;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"][mesid] .name_text[data-qd-ch]::after {
+    border-radius: 5px;
+    font-size: 10.5px;
+    padding: 0 6px;
+    height: 19px;
+    vertical-align: 3px;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes .mes_buttons {
+    opacity: 0.42;
+    margin-right: 0;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]) .mes_text {
+    font-size: clamp(18px, calc(var(--qd-prose-size) + 1.5px), 21px) !important;
+    line-height: 1.82 !important;
+    letter-spacing: 0.025em;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="false"]:not([type="assistant_message"]) .mes_text p {
+    margin: 0 0 1.05em 0;
+}
+
+/* --- B3. Mobile "本章说" Elevated User Card (Image 1 style) --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="true"]:not([type="assistant_message"]) {
+    margin: 16px 0 20px 0 !important;
+    padding: 14px 16px !important;
+    background: var(--qd-mob-card-bg) !important;
+    border-radius: 12px !important;
+    border: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="true"] .ch_name {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 8px;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="true"] .name_text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--qd-ink-2);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="true"] .name_text::after {
+    content: " · 本章说";
+    font-size: 11.5px;
+    color: var(--qd-ink-muted);
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat .mes[is_user="true"] .mes_text {
+    font-size: 14.5px !important;
+    line-height: 1.72 !important;
+    color: var(--qd-ink) !important;
+}
+
+/* --- B4. Mobile "作家说" Card with Iconic Slanted Blue Corner Ribbon (Image 2 style!) --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .mes_reasoning_details {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px !important;
+    background: var(--qd-mob-card-bg) !important;
+    border: none !important;
+    margin: 14px 0 20px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .mes_reasoning_details::after {
+    content: "作家说";
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: linear-gradient(135deg, #5293ff, #2f6ae0);
+    color: #ffffff;
+    font-family: var(--qd-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 11px 4px 13px;
+    border-radius: 0 12px 0 12px;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .mes_reasoning_details .mes_reasoning_summary {
+    padding: 11px 66px 10px 15px !important;
+    font-size: 13px;
+    color: var(--qd-ink-2);
+}
+
+/* --- B5. Mobile Chapter End Cards (本章互动 + 3-Action Card, Image 1 style!) --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-chapter-footer {
+    margin: 18px 0 10px 0;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-cf-pill {
+    display: none;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .qd-mob-end-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.qd-mob-end-card {
+    background: var(--qd-mob-card-bg);
+    border-radius: 12px;
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.qd-mob-end-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.qd-mob-end-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--qd-ink);
+}
+
+.qd-mob-end-more {
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-muted);
+    font-family: var(--qd-font-sans);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0;
+}
+
+.qd-mob-end-prompt {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: var(--qd-mob-inset-bg);
+    color: var(--qd-ink-muted);
+    font-family: var(--qd-font-sans);
+    font-size: 13px;
+    padding: 11px 14px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.qd-mob-end-prompt:hover {
+    color: var(--qd-ink);
+}
+
+.qd-mob-end-actions {
+    background: var(--qd-mob-card-bg);
+    border-radius: 12px;
+    padding: 14px 8px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.qd-mob-act-btn {
+    border: none;
+    background: transparent;
+    color: var(--qd-ink-2);
+    font-family: var(--qd-font-sans);
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.qd-mob-act-btn i {
+    font-size: 18px;
+    color: var(--qd-ink);
+}
+
+.qd-mob-act-btn:hover,
+.qd-mob-act-btn:hover i {
+    color: var(--qd-red-bright);
+}
+
+/* --- B6. Mobile Bottom Reading Progress & Clock Bar + Seamless Composer --- */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-mob-reader-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 22px;
+    padding: 0 18px;
+    background: var(--qd-sheet-bg);
+    color: var(--qd-ink-muted);
+    font-family: var(--qd-font-sans);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+
+.qd-mob-stat-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.qd-mob-stat-bat {
+    display: inline-block;
+    width: 18px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1px solid currentColor;
+    position: relative;
+    opacity: 0.65;
+}
+
+.qd-mob-stat-bat::before {
+    content: "";
+    position: absolute;
+    inset: 1px 3px 1px 1px;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+.qd-mob-stat-bat::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 2px;
+    width: 2px;
+    height: 3px;
+    background: currentColor;
+    border-radius: 0 1px 1px 0;
+}
+
+/* Seamless Paper-Matched Mobile Composer Pill (overrides ST mobile-styles.css 1.15em wrap bug!) */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #send_form {
+    background: var(--qd-sheet-bg) !important;
+    border-radius: 0 0 var(--qd-mob-radius) var(--qd-mob-radius) !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: none !important;
+    padding: 4px 12px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: none !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #nonQRFormItems {
+    background: var(--qd-mob-card-bg);
+    border-radius: 999px;
+    padding: 2px 6px;
+}
+
+html.qidian-ui-active.qd-mobile-layout #leftSendForm,
+html.qidian-ui-active.qd-mobile-layout #rightSendForm {
+    width: auto !important;
+    flex-wrap: nowrap !important;
+    height: auto !important;
+    gap: 3px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #leftSendForm > div:not(.displayNone),
+html.qidian-ui-active.qd-mobile-layout #rightSendForm > div:not(.mes_stop):not(.stscript_btn):not(.displayNone),
+html.qidian-ui-active.qd-mobile-layout #options_button:not(.displayNone) {
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 15px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #send_textarea {
+    font-size: 16px !important;
+    padding: 6px 8px !important;
+    min-height: 36px !important;
+}
+
+/* --- C. MOBILE BOTTOM-SHEET READER SETTINGS (#qidian-settings-panel) --- */
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel {
+    top: auto !important;
+    bottom: var(--qd-mob-bottom) !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 auto !important;
+    width: var(--qd-mob-w) !important;
+    max-width: var(--qd-mob-w) !important;
+    max-height: 74dvh !important;
+    border-radius: 18px 18px var(--qd-mob-radius) var(--qd-mob-radius) !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    padding: 12px 18px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.28) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--qd-border-strong, #c8c0b4);
+    margin: 0 auto 12px;
+}
+
+html.qidian-ui-active.qd-mobile-layout #qidian-settings-panel .qd-row-width {
+    display: none;
+}
+
+/* --- D. MOBILE DRAWERS & EMBEDDED #Backgrounds SHELF --- */
+html.qidian-ui-active.qd-mobile-layout .drawer-content,
+html.qidian-ui-active.qd-mobile-layout .drawer-content:not(.fillLeft):not(.fillRight),
+html.qidian-ui-active.qd-mobile-layout #left-nav-panel.drawer-content.fillLeft,
+html.qidian-ui-active.qd-mobile-layout #right-nav-panel.drawer-content.fillRight,
+html.qidian-ui-active.qd-mobile-layout #Backgrounds.drawer-content.openDrawer.bg-drawer-layout {
+    left: 0 !important;
+    right: 0 !important;
+    width: var(--qd-mob-w) !important;
+    min-width: 0 !important;
+    max-width: var(--qd-mob-w) !important;
+    margin: 0 auto !important;
+    border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    padding: 10px 12px !important;
+    z-index: 3010 !important;
+}
+
+/* Lobby drawer bounds (stay above Bottom Tab Bar) */
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) .drawer-content.openDrawer,
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #left-nav-panel.fillLeft.openDrawer,
+html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #right-nav-panel.fillRight.openDrawer {
+    top: var(--qd-mob-top) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open:not(.qd-in-chat) .drawer-content.openDrawer,
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open:not(.qd-in-chat) #left-nav-panel.fillLeft.openDrawer,
+html.qidian-ui-active.qd-mobile-layout.qd-mobile-tools-open:not(.qd-in-chat) #right-nav-panel.fillRight.openDrawer {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-nav-h)) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-nav-h) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-nav-h) - var(--qd-mob-bottom) - var(--qd-mob-tabbar-h)) !important;
+}
+
+/* Reader drawer bounds (dock cleanly under 46px mobile reader header) */
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat .drawer-content.openDrawer,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #left-nav-panel.fillLeft.openDrawer,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat #right-nav-panel.fillRight.openDrawer {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-header-h)) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-bottom)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-bottom)) !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mobile-tools-open .drawer-content.openDrawer,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mobile-tools-open #left-nav-panel.fillLeft.openDrawer,
+html.qidian-ui-active.qd-mobile-layout.qd-in-chat.qd-mobile-tools-open #right-nav-panel.fillRight.openDrawer {
+    top: calc(var(--qd-mob-top) + var(--qd-mob-header-h) + var(--qd-mob-nav-h)) !important;
+    height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-nav-h) - var(--qd-mob-bottom)) !important;
+    max-height: calc(100dvh - var(--qd-mob-top) - var(--qd-mob-header-h) - var(--qd-mob-nav-h) - var(--qd-mob-bottom)) !important;
+}
+
+/* Compact #qd-bg-frontend-shelf in Mobile Layout */
+html.qidian-ui-active.qd-mobile-layout #qd-bg-frontend-shelf {
+    padding: 9px 10px 10px;
+    margin: 0 0 10px 0;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-head {
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-controls {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-alpha input[type="range"] {
+    width: 72px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+html.qidian-ui-active.qd-mobile-layout .qd-bgfs-label {
+    font-size: 11px;
+    padding: 3px 2px;
+}
+
+/* Force crisp 3-column wallpaper thumbnails in Mobile Layout */
+html.qidian-ui-active.qd-mobile-layout #bg_menu_content,
+html.qidian-ui-active.qd-mobile-layout #bg_custom_content {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #Backgrounds .bg_example .BGSampleTitle {
+    font-size: 11px !important;
+    padding: 2px 4px !important;
+}
+
+html.qidian-ui-active.qd-mobile-layout #Backgrounds .bg_example .mobile-only-menu-toggle {
+    width: 24px !important;
+    height: 24px !important;
+    top: 4px !important;
+    right: 4px !important;
+    font-size: 12px !important;
+}
+
+/* Crisp floating phone-card frame borders & shadows when previewing Mobile Mode on PC (> 680px) */
+@media screen and (min-width: 681px) {
+    html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #chat {
+        border: 1px solid var(--qd-border-strong) !important;
+        border-bottom: none !important;
+        border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0 !important;
+        box-shadow: 0 10px 34px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    html.qidian-ui-active.qd-mobile-layout:not(.qd-in-chat) #qidian-mobile-tabbar {
+        border: 1px solid var(--qd-border-strong);
+        border-top: 1px solid var(--qd-border);
+        border-radius: 0 0 var(--qd-mob-radius) var(--qd-mob-radius);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    }
+
+    html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qidian-header {
+        border: 1px solid var(--qd-border-strong) !important;
+        border-bottom: none !important;
+        border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0;
+        box-shadow: 0 -2px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    html.qidian-ui-active.qd-mobile-layout.qd-in-chat #chat,
+    html.qidian-ui-active.qd-mobile-layout.qd-in-chat #qd-mob-reader-status {
+        border-left: 1px solid var(--qd-border-strong) !important;
+        border-right: 1px solid var(--qd-border-strong) !important;
+    }
+
+    html.qidian-ui-active.qd-mobile-layout.qd-in-chat #send_form {
+        border: 1px solid var(--qd-border-strong) !important;
+        border-top: none !important;
+        border-radius: 0 0 var(--qd-mob-radius) var(--qd-mob-radius) !important;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    html.qidian-ui-active.qd-mobile-layout .drawer-content.openDrawer,
+    html.qidian-ui-active.qd-mobile-layout #left-nav-panel.fillLeft.openDrawer,
+    html.qidian-ui-active.qd-mobile-layout #right-nav-panel.fillRight.openDrawer,
+    html.qidian-ui-active.qd-mobile-layout #Backgrounds.drawer-content.openDrawer.bg-drawer-layout {
+        border: 1px solid var(--qd-border-strong) !important;
+        border-radius: var(--qd-mob-radius) var(--qd-mob-radius) 0 0 !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14) !important;
+    }
+}
