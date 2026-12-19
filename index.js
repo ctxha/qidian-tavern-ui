@@ -249,13 +249,49 @@ function returnToBookshelfLobby() {
     }
 }
 
+function getCurrentBookName() {
+    const ctx = getContextSafe();
+    const ch = ctx?.characters?.[ctx?.characterId];
+    const grp = ctx?.groups?.find?.(g => g.id === ctx?.groupId);
+    let n = grp?.name || ch?.name || ctx?.name2 || '';
+    if (!n || n === 'Assistant') n = '';
+    return n;
+}
+
 function openChapterCatalog() {
     const inChat = document.documentElement.classList.contains('qd-in-chat');
-    if (inChat && document.documentElement.classList.contains('qd-mobile-layout')) {
+    if (inChat) {
         toggleMobileTocSheet();
         return;
     }
-    openChatHistoryArchive();
+    // In Bookshelf Lobby: open Character Library so user can browse all books
+    document.getElementById('rightNavDrawerIcon')?.click();
+}
+
+function cleanRawProseText(raw) {
+    if (!raw) return '';
+    return String(raw)
+        .replace(/<(UpdateVariable|JSONPatch|StatusPlaceHolderImpl|thinking|thought|analysis|status|stat|variables?)[\s\S]*?<\/\1>/gi, ' ')
+        .replace(/<(UpdateVariable|JSONPatch|StatusPlaceHolderImpl)[^>]*\/?>/gi, ' ')
+        .replace(/<\/?(UpdateVariable|JSONPatch|StatusPlaceHolderImpl|thinking|thought|status)[^>]*>/gi, ' ')
+        .replace(/(\.\.\.\s*)?[\[{]\s*"op"\s*:\s*"[^"]+"[\s\S]*$/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function cleanArchivePopupPreviews() {
+    const popup = document.getElementById('select_chat_popup');
+    if (!popup) return;
+    popup.querySelectorAll('.select_chat_block_mes').forEach(el => {
+        if (el.dataset.qdCleaned === '1') return;
+        const raw = (el.textContent || '').trim();
+        if (!raw) return;
+        if (/<(UpdateVariable|JSONPatch|StatusPlaceHolderImpl|thinking|thought)|"op"\s*:\s*"(replace|add|remove|delta)"/i.test(raw)) {
+            el.dataset.qdCleaned = '1';
+            const cleaned = cleanRawProseText(raw).replace(/^\.{2,}\s*/, '').trim();
+            el.textContent = cleaned.length >= 6 ? cleaned : '（最新剧情含状态与变量更新，点击进入续读）';
+        }
+    });
 }
 
 function openChatHistoryArchive() {
@@ -263,6 +299,8 @@ function openChatHistoryArchive() {
     const selectChat = document.getElementById('option_select_chat');
     if (inChat && selectChat && !selectChat.classList.contains('displayNone')) {
         selectChat.click();
+        setTimeout(cleanArchivePopupPreviews, 120);
+        setTimeout(cleanArchivePopupPreviews, 400);
     } else {
         document.getElementById('rightNavDrawerIcon')?.click();
     }
@@ -379,7 +417,7 @@ function ensureHeaderAndDock() {
         dock.id = 'qidian-side-dock';
         dock.setAttribute('aria-label', '起点阅读工具栏');
         dock.innerHTML = `
-            <button type="button" class="qd-dock-tile" id="qd-dock-toc" title="查看章节历史目录 / 作品列表">
+            <button type="button" class="qd-dock-tile" id="qd-dock-toc" title="打开本章章节目录">
                 <i class="fa-solid fa-list-ul"></i><span>目录</span>
             </button>
             <button type="button" class="qd-dock-tile" data-qd-click="#rightNavDrawerIcon" title="打开全部作品书库（角色管理）">
@@ -863,18 +901,22 @@ function extractProseSummary(mes) {
     if (!textEl) return { wordCount: 0, preview: '' };
     const clone = textEl.cloneNode(true);
     clone.querySelectorAll(
-        'pre, code, style, script, iframe, details, button, .TH-render, .TH-collapse-code-block-button, .code-block-header, [hidden]'
+        'pre, code, style, script, iframe, details, summary, button, table, .TH-render, .TH-collapse-code-block-button, .code-block-header, [hidden], .mes_reasoning_details'
     ).forEach(n => n.remove());
     const heading = clone.querySelector('h1, h2, h3, h4');
-    let preview = (heading?.textContent || '').trim();
+    let preview = cleanRawProseText(heading?.textContent || '');
     if (!preview) {
         const firstP = Array.from(clone.querySelectorAll('p'))
-            .map(p => (p.textContent || '').trim())
-            .find(t => t.length > 0);
-        preview = firstP || (clone.textContent || '').split(/\n+/).map(l => l.trim()).find(l => l.length > 0) || '';
+            .map(p => cleanRawProseText(p.textContent || ''))
+            .find(t => t.length >= 2);
+        preview = firstP || (clone.textContent || '')
+            .split(/\n+/)
+            .map(l => cleanRawProseText(l))
+            .find(l => l.length >= 2) || '';
     }
-    preview = preview.replace(/\s+/g, ' ').slice(0, 26);
-    const wordCount = (clone.textContent || '').replace(/\s+/g, '').length;
+    preview = preview.replace(/^第\s*[0-9一二三四五六七八九十百千万两零]+\s*[章回节幕]\s*[:：\-—·]?\s*/, '').trim() || preview;
+    preview = preview.replace(/\s+/g, ' ').slice(0, 32);
+    const wordCount = cleanRawProseText(clone.textContent || '').replace(/\s+/g, '').length;
     return { wordCount, preview };
 }
 
@@ -1223,9 +1265,10 @@ function syncImmersiveBtnUI() {
 
 function syncSheetScrim() {
     let scrim = document.getElementById('qd-sheet-scrim');
+    const isMob = document.documentElement.classList.contains('qd-mobile-layout');
     const settingsOpen = !!document.getElementById('qidian-settings-panel')?.classList.contains('is-open');
     const tocOpen = !!document.getElementById('qd-mob-toc-sheet')?.classList.contains('is-open');
-    const needScrim = document.documentElement.classList.contains('qd-mobile-layout') && (settingsOpen || tocOpen);
+    const needScrim = tocOpen || (isMob && settingsOpen);
     if (needScrim && !scrim) {
         scrim = document.createElement('div');
         scrim.id = 'qd-sheet-scrim';
@@ -1236,61 +1279,142 @@ function syncSheetScrim() {
         document.body.appendChild(scrim);
     }
     if (scrim) scrim.classList.toggle('is-open', needScrim);
+    const dockToc = document.getElementById('qd-dock-toc');
+    if (dockToc) dockToc.classList.toggle('is-active', tocOpen);
 }
 
 let tocReverseOrder = false;
+let tocSearchQuery = '';
+
+function findCurrentVisibleChapter(chapters) {
+    const chat = document.getElementById('chat');
+    if (!chat || !chapters.length) return null;
+    const chatRect = chat.getBoundingClientRect();
+    const anchorY = chatRect.top + Math.min(180, chatRect.height * 0.28);
+    let best = chapters[0];
+    let bestDist = Infinity;
+    for (const mes of chapters) {
+        const r = mes.getBoundingClientRect();
+        if (r.top <= anchorY && r.bottom >= anchorY) return mes;
+        const dist = Math.abs(r.top - anchorY);
+        if (dist < bestDist) {
+            bestDist = dist;
+            best = mes;
+        }
+    }
+    return best;
+}
 
 function buildMobileTocItems() {
     const list = document.getElementById('qd-toc-list');
     const countBadge = document.getElementById('qd-toc-count');
+    const bookBadge = document.getElementById('qd-toc-book');
     if (!list) return;
     const chapters = Array.from(
         document.querySelectorAll('#chat .mes[is_user="false"][mesid]:not([type="assistant_message"]):not([is_system="true"])')
     ).filter(m => m.getAttribute('ch_name') !== 'SillyTavern System');
 
-    if (countBadge) countBadge.textContent = `共 ${chapters.length} 章`;
+    const bookName = getCurrentBookName();
+    if (bookBadge) bookBadge.textContent = bookName ? `《${bookName}》` : '章节目录';
 
+    let totalWords = 0;
     const items = chapters.map((mes, idx) => {
         const chNum = idx + 1;
         const { wordCount, preview } = extractProseSummary(mes);
+        totalWords += wordCount;
         return { chNum, wordCount, preview: preview || `第 ${chNum} 章正文`, mes };
     });
 
-    if (tocReverseOrder) items.reverse();
+    const wordsLabel = totalWords >= 10000
+        ? `${(totalWords / 10000).toFixed(1)}万字`
+        : `${totalWords}字`;
+    if (countBadge) countBadge.textContent = `共 ${chapters.length} 章 · ${wordsLabel}`;
+
+    const currentMes = findCurrentVisibleChapter(chapters);
+    const q = (tocSearchQuery || '').trim().toLowerCase();
+    let filtered = q
+        ? items.filter(it =>
+            `第${it.chNum}章`.includes(q) ||
+            String(it.chNum) === q ||
+            it.preview.toLowerCase().includes(q)
+        )
+        : items.slice();
+
+    if (tocReverseOrder) filtered.reverse();
 
     list.innerHTML = '';
 
-    // Flyleaf entry always first in normal order (or last in reverse)
-    const flyBtn = document.createElement('button');
-    flyBtn.type = 'button';
-    flyBtn.className = 'qd-toc-row is-flyleaf';
-    flyBtn.innerHTML = `
-        <span class="qd-toc-row-main"><i class="fa-regular fa-bookmark"></i>封面扉页</span>
-        <span class="qd-toc-row-meta">开书页</span>
-    `;
-    flyBtn.addEventListener('click', () => {
-        toggleMobileTocSheet(false);
-        const chat = document.getElementById('chat');
-        if (chat) chat.scrollTop = 0;
-    });
-    list.appendChild(flyBtn);
+    // If SillyTavern has unloaded earlier messages, expose a 1-click button right inside TOC
+    const showMoreBtn = document.getElementById('show_more_messages');
+    if (showMoreBtn && showMoreBtn.offsetParent !== null && !q) {
+        const moreRow = document.createElement('button');
+        moreRow.type = 'button';
+        moreRow.className = 'qd-toc-row is-load-more';
+        moreRow.innerHTML = `
+            <span class="qd-toc-row-main"><i class="fa-solid fa-clock-rotate-left"></i>加载更早章节</span>
+            <span class="qd-toc-row-meta">还有更早剧情</span>
+        `;
+        moreRow.addEventListener('click', () => {
+            showMoreBtn.click();
+            setTimeout(() => buildMobileTocItems(), 320);
+        });
+        list.appendChild(moreRow);
+    }
 
-    items.forEach(item => {
+    if (!q) {
+        const isMob = document.documentElement.classList.contains('qd-mobile-layout');
+        const flyBtn = document.createElement('button');
+        flyBtn.type = 'button';
+        flyBtn.className = 'qd-toc-row is-flyleaf';
+        flyBtn.innerHTML = `
+            <span class="qd-toc-row-main"><i class="fa-regular fa-bookmark"></i>${isMob ? '封面扉页' : '回到书首'}</span>
+            <span class="qd-toc-row-meta">${isMob ? '开书页' : '顶部'}</span>
+        `;
+        flyBtn.addEventListener('click', () => {
+            toggleMobileTocSheet(false);
+            const chat = document.getElementById('chat');
+            if (chat) chat.scrollTop = 0;
+        });
+        list.appendChild(flyBtn);
+    }
+
+    if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'qd-toc-empty';
+        empty.textContent = q ? `未找到包含“${tocSearchQuery}”的章节` : '当前尚无章节正文';
+        list.appendChild(empty);
+        return;
+    }
+
+    let currentBtnEl = null;
+    filtered.forEach(item => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'qd-toc-row';
+        const isCurrent = item.mes === currentMes;
+        btn.className = isCurrent ? 'qd-toc-row is-current' : 'qd-toc-row';
         btn.innerHTML = `
-            <span class="qd-toc-row-main"><strong>第${item.chNum}章</strong><span class="qd-toc-row-prev"></span></span>
+            <span class="qd-toc-row-main">
+                <strong>第${item.chNum}章</strong>
+                <span class="qd-toc-row-prev"></span>
+                ${isCurrent ? '<span class="qd-toc-cur-tag">当前</span>' : ''}
+            </span>
             <span class="qd-toc-row-meta">${item.wordCount}字</span>
         `;
         const prev = btn.querySelector('.qd-toc-row-prev');
         if (prev) prev.textContent = item.preview;
         btn.addEventListener('click', () => {
             toggleMobileTocSheet(false);
-            item.mes.scrollIntoView({ behavior: 'auto', block: 'start' });
+            item.mes.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
         list.appendChild(btn);
+        if (isCurrent) currentBtnEl = btn;
     });
+
+    if (currentBtnEl && !q) {
+        requestAnimationFrame(() => {
+            currentBtnEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+        });
+    }
 }
 
 function toggleMobileTocSheet(force) {
@@ -1303,20 +1427,24 @@ function toggleMobileTocSheet(force) {
         sheet.innerHTML = `
             <div class="qd-toc-head">
                 <div class="qd-toc-title-wrap">
-                    <span class="qd-toc-title">章节目录</span>
+                    <span class="qd-toc-title" id="qd-toc-book">章节目录</span>
                     <span class="qd-toc-count" id="qd-toc-count">共 0 章</span>
                 </div>
                 <div class="qd-toc-head-acts">
                     <button type="button" class="qd-toc-mini-btn" id="qd-toc-sort" title="切换正序 / 倒序">
                         <i class="fa-solid fa-arrow-down-short-wide"></i><span id="qd-toc-sort-label">正序</span>
                     </button>
-                    <button type="button" class="qd-toc-mini-btn" id="qd-toc-archive" title="切换历史聊天存档">
-                        <i class="fa-regular fa-folder-open"></i><span>存档</span>
+                    <button type="button" class="qd-toc-mini-btn" id="qd-toc-archive" title="切换或新建历史聊天存档">
+                        <i class="fa-regular fa-folder-open"></i><span>历史存档</span>
                     </button>
                     <button type="button" class="qd-set-close" id="qd-toc-close" title="关闭">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
+            </div>
+            <div class="qd-toc-search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="qd-toc-search" placeholder="搜索章节号或剧情关键词..." autocomplete="off">
             </div>
             <div class="qd-toc-list" id="qd-toc-list"></div>
         `;
@@ -1333,11 +1461,18 @@ function toggleMobileTocSheet(force) {
             toggleMobileTocSheet(false);
             openChatHistoryArchive();
         });
+        sheet.querySelector('#qd-toc-search')?.addEventListener('input', e => {
+            tocSearchQuery = e.target.value || '';
+            buildMobileTocItems();
+        });
     }
 
     const next = typeof force === 'boolean' ? force : !sheet.classList.contains('is-open');
     if (next) {
         toggleSettingsPanel(false);
+        tocSearchQuery = '';
+        const searchEl = sheet.querySelector('#qd-toc-search');
+        if (searchEl) searchEl.value = '';
         buildMobileTocItems();
     }
     sheet.classList.toggle('is-open', next);
@@ -1874,6 +2009,14 @@ function attachObservers() {
         topHolder.addEventListener('click', () => {
             setTimeout(syncMobileTabState, 70);
         });
+    }
+
+    const selectChatDiv = document.getElementById('select_chat_div');
+    if (selectChatDiv && !selectChatDiv.dataset.qdObserved) {
+        selectChatDiv.dataset.qdObserved = '1';
+        new MutationObserver(() => {
+            if (getSettings().enabled) cleanArchivePopupPreviews();
+        }).observe(selectChatDiv, { childList: true, subtree: true });
     }
 
     if (!window.__qdHeadObserved && document.head) {

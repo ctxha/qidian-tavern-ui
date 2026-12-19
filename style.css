@@ -4366,13 +4366,57 @@ html.qidian-ui-active.qd-mobile-layout #qr--bar {
     background: var(--qd-sheet-bg) !important;
 }
 
-/* Mobile Bottom-Sheet Dimmed Scrim & Authentic 起点读书 App Chapter TOC Sheet */
-html.qidian-ui-active.qd-mobile-layout #qd-sheet-scrim.is-open {
+/* Scrim & Unified Chapter Directory (#qd-mob-toc-sheet) — Desktop 2-Col Modal + Mobile Bottom Sheet */
+html.qidian-ui-active #qd-sheet-scrim.is-open {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.42);
+    background: rgba(0, 0, 0, 0.38);
     z-index: 9510;
+}
+
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, calc(100dvw - 40px));
+    max-width: calc(100dvw - 40px);
+    max-height: 76dvh;
+    z-index: 9525;
+    background: var(--qd-popover-bg);
+    color: var(--qd-ink);
+    border: 1px solid var(--qd-border-strong);
+    border-radius: 12px;
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.22);
+    padding: 16px 22px 18px;
+    font-family: var(--qd-font-sans);
+    flex-direction: column;
+    overflow: hidden;
+}
+
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet.is-open {
+    display: flex;
+}
+
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet .qd-toc-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 24px;
+    align-content: start;
+    padding: 8px 2px 4px;
+}
+
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet .qd-toc-row {
+    padding: 11px 8px;
+    border-radius: 6px;
+    border-bottom: 1px dashed var(--qd-border);
+}
+
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet .qd-toc-row.is-flyleaf,
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet .qd-toc-row.is-load-more,
+html.qidian-ui-active:not(.qd-mobile-layout) #qd-mob-toc-sheet .qd-toc-empty {
+    grid-column: 1 / -1;
 }
 
 html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet {
@@ -4383,7 +4427,7 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet {
     margin: 0 auto;
     width: var(--qd-mob-w);
     max-width: var(--qd-mob-w);
-    max-height: 74dvh;
+    max-height: 76dvh;
     z-index: 9525;
     background: var(--qd-popover-bg);
     color: var(--qd-ink);
@@ -4415,7 +4459,7 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--qd-border);
     flex-shrink: 0;
@@ -4425,23 +4469,31 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     display: inline-flex;
     align-items: baseline;
     gap: 8px;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .qd-toc-title {
     font-size: 16px;
     font-weight: 700;
     color: var(--qd-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .qd-toc-count {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--qd-ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .qd-toc-head-acts {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    flex-shrink: 0;
 }
 
 .qd-toc-mini-btn {
@@ -4452,16 +4504,58 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     background: var(--qd-sheet-bg);
     color: var(--qd-ink-2);
     font-family: var(--qd-font-sans);
-    font-size: 11.5px;
+    font-size: 12px;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
 }
 
 .qd-toc-mini-btn:hover {
     border-color: var(--qd-red);
     color: var(--qd-red);
+    background: var(--qd-red-soft);
+}
+
+.qd-toc-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 4px;
+    padding: 0 11px;
+    height: 34px;
+    border-radius: 7px;
+    background: var(--qd-input-bg);
+    border: 1px solid var(--qd-border-strong);
+    color: var(--qd-ink-muted);
+    flex-shrink: 0;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.qd-toc-search-bar:focus-within {
+    border-color: var(--qd-red);
+    box-shadow: 0 0 0 2px var(--qd-red-soft);
+}
+
+.qd-toc-search-bar i {
+    font-size: 12.5px;
+    flex-shrink: 0;
+}
+
+html.qidian-ui-active .qd-toc-search-bar #qd-toc-search {
+    flex: 1;
+    min-width: 0;
+    height: 100% !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+    color: var(--qd-ink) !important;
 }
 
 .qd-toc-list {
@@ -4479,7 +4573,7 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     border-bottom: 1px solid var(--qd-border);
     background: transparent;
     color: var(--qd-ink);
-    padding: 12px 4px;
+    padding: 12px 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4487,6 +4581,7 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     text-align: left;
     cursor: pointer;
     font-family: var(--qd-font-sans);
+    transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 .qd-toc-row:last-child {
@@ -4496,6 +4591,33 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
 .qd-toc-row:active,
 .qd-toc-row:hover {
     background: var(--qd-red-soft);
+}
+
+.qd-toc-row.is-current {
+    background: var(--qd-red-soft);
+}
+
+.qd-toc-row.is-current .qd-toc-row-main strong,
+.qd-toc-row.is-current .qd-toc-row-prev {
+    color: var(--qd-red);
+}
+
+html.qidian-ui-active[data-qd-paper="night"] .qd-toc-row.is-current .qd-toc-row-main strong,
+html.qidian-ui-active[data-qd-paper="night"] .qd-toc-row.is-current .qd-toc-row-prev {
+    color: #f0888c;
+}
+
+.qd-toc-cur-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--qd-red);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 600;
+    flex-shrink: 0;
 }
 
 .qd-toc-row-main {
@@ -4515,9 +4637,15 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     flex-shrink: 0;
 }
 
-.qd-toc-row.is-flyleaf .qd-toc-row-main {
+.qd-toc-row.is-flyleaf .qd-toc-row-main,
+.qd-toc-row.is-load-more .qd-toc-row-main {
     color: var(--qd-red);
     font-weight: 600;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] .qd-toc-row.is-flyleaf .qd-toc-row-main,
+html.qidian-ui-active[data-qd-paper="night"] .qd-toc-row.is-load-more .qd-toc-row-main {
+    color: #f0888c;
 }
 
 .qd-toc-row-prev {
@@ -4532,6 +4660,72 @@ html.qidian-ui-active.qd-mobile-layout #qd-mob-toc-sheet::before {
     color: var(--qd-ink-muted);
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+}
+
+.qd-toc-empty {
+    padding: 32px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--qd-ink-muted);
+}
+
+/* Qidian Paper Styling for SillyTavern Archive Popup (#select_chat_popup) */
+html.qidian-ui-active #shadow_select_chat_popup {
+    background: rgba(0, 0, 0, 0.36) !important;
+    z-index: 9540 !important;
+}
+
+html.qidian-ui-active #select_chat_popup {
+    background: var(--qd-popover-bg) !important;
+    color: var(--qd-ink) !important;
+    border: 1px solid var(--qd-border-strong) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22) !important;
+    padding: 14px 16px !important;
+    width: min(720px, calc(100dvw - 28px)) !important;
+    max-width: calc(100dvw - 28px) !important;
+    font-family: var(--qd-font-sans) !important;
+}
+
+html.qidian-ui-active #select_chat_popup .select_chat_block {
+    background: var(--qd-sheet-bg) !important;
+    border: 1px solid var(--qd-border) !important;
+    border-radius: 8px !important;
+    padding: 10px 12px !important;
+    margin-top: 8px !important;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+html.qidian-ui-active #select_chat_popup .select_chat_block:hover {
+    border-color: var(--qd-border-strong) !important;
+    background: var(--qd-card-hover) !important;
+}
+
+html.qidian-ui-active #select_chat_popup .select_chat_block[highlight] {
+    background: var(--qd-red-soft) !important;
+    border-color: var(--qd-red-border) !important;
+}
+
+html.qidian-ui-active[data-qd-paper="night"] #select_chat_popup .select_chat_block[highlight] {
+    background: rgba(237, 66, 89, 0.14) !important;
+    border-color: rgba(237, 66, 89, 0.36) !important;
+}
+
+html.qidian-ui-active #select_chat_popup .select_chat_block_filename_item {
+    opacity: 1 !important;
+    color: var(--qd-ink-2) !important;
+}
+
+html.qidian-ui-active #select_chat_popup .select_chat_block_filename {
+    font-weight: 600 !important;
+    color: var(--qd-ink) !important;
+}
+
+html.qidian-ui-active #select_chat_popup .select_chat_block_mes {
+    color: var(--qd-ink-2) !important;
+    font-size: 12.5px !important;
+    line-height: 1.6 !important;
+    margin-top: 5px !important;
 }
 
 /* Keep native ST menus & popups cleanly bounded on narrow mobile phones */
